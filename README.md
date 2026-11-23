@@ -2,7 +2,7 @@
 
 ## Description
 
-Дөңгелек.kz is a web application for posting and managing car sale advertisements.
+Дөңгелек.kz is a web application for posting and managing car sale advertisements. Car marketplace: Django REST API + Angular, JWT auth
 
 The main purpose of the project is to allow users to:
 - register and log in
