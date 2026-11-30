@@ -1,111 +1,195 @@
-# Дөңгелек.kz
+# Dongelek.kz
 
-## Description
+A web platform for posting and managing **car sale ads** in Kazakhstan: users publish ads with photos
+and specifications, search and filter the catalogue, write to sellers and get replies. The site has
+three interface languages (RU / EN / KZ) and an admin panel with roles.
 
-Дөңгелек.kz is a web application for posting and managing car sale advertisements.
+> Final project of the course **Basics of Information Systems** — KBTU, School of Information
+> Technologies and Engineering, fall 2026-2027.
+> **Team:** Yessimbek Yerkebulan, Bissengali Yerassyl. **Instructor:** Smaiyl Assel Maralbaikyzy.
 
-The main purpose of the project is to allow users to:
-- register and log in
-- create car advertisements
-- view available cars
-- edit and delete their own cars
-- send messages to other users
+**Stack:** Angular 21 (TypeScript) · Django 6.1 + Django REST Framework · JWT (SimpleJWT) · SQLite.
 
-The project is built using Angular for the frontend and Django with Django REST Framework for the backend.
+## What the project can do
 
+| Exam requirement | What is implemented |
+|---|---|
+| **More than 5 functions** | registration and login (JWT), profile, ads with photos and specifications (create / edit / delete), "my ads", messages with replies and an unread counter, "show phone" button, view counter, seller pages |
+| **Multilanguage** | Russian, English and Kazakh; the language is chosen in the menu and remembered; all texts, errors and form hints are translated (266 phrases) |
+| **Search** | one search box over **three kinds of data**: ads, brands and sellers; Cyrillic and Latin, case does not matter; the catalogue also has brand and price filters |
+| **Admin panel** | CRUD for brands, users and ads, moderation of messages, statistics dashboard; **roles** (admin / user), blocking of users; pages and API are closed for non-admins |
 
-## Features
+Also: validation of every form (the server checks it too), protection against password guessing, tests.
+Diagrams (Use-Case, ER, architecture, login) are in [`docs/diagrams`](docs/diagrams), the security
+report is in [`SECURITY.md`](SECURITY.md).
 
-- User registration and login (JWT authentication)
-- Create, read, update, delete car advertisements (CRUD)
-- Cars are linked to brands
-- Users can edit and delete only their own cars
-- Messaging between users
-- Admin panel for managing data
+## Requirements
 
+- **Python 3.12 or newer** (`python --version`)
+- **Node.js 20.19+ or 22.12+** (`node -v`) and npm
+- Git, Windows PowerShell (the commands for macOS / Linux are almost the same)
 
-## Backend
+## 1. Get the code and start the backend
 
-Technologies:
-- Django
-- Django REST Framework
-- JWT (SimpleJWT)
+```powershell
+git clone https://github.com/yeerkesh/dongelek-kz.git
+cd dongelek-kz\webdevdj
 
-Main models:
-- Car
-- CarBrand
-- Message
-- Profile
+python -m venv .venv
+# if PowerShell says "running scripts is disabled", run once in this window:
+#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 
-Main functionality:
-- REST API for frontend
-- Authentication using JWT
-- Linking cars to users (owner)
-- Permission control (only owner can edit/delete)
+python -m pip install -r requirements.txt
+python manage.py migrate          # creates the database and 64 car brands
+python manage.py seed_demo        # demo accounts, 6 ads, one conversation (safe to repeat)
+python manage.py runserver
+```
 
+The API runs at <http://127.0.0.1:8000>. Leave this window open.
 
-## Frontend
+## 2. Start the website (second terminal)
 
-Technologies:
-- Angular
-- TypeScript
-- HTML, CSS
+```powershell
+cd dongelek-kz\Angular
+npm install
+npx ng serve
+```
 
-Main functionality:
-- Forms for login and registration
-- Communication with backend via HTTP
-- Token stored in localStorage
-- Routing between pages
+Open <http://localhost:4200>. The Angular dev server sends all `/api/...` requests to the backend
+(`Angular/proxy.conf.json`), so nothing else has to be configured.
 
+> **Install packages only when the servers are stopped** (Ctrl+C). Running `pip install` or
+> `npm install` while a server is running makes it restart in the middle of the installation and
+> print confusing errors.
 
-## API Endpoints (examples)
+## 3. Demo accounts
 
-- POST /api/register/ – register user  
-- POST /api/login/ – login user  
-- GET /api/cars/ – get all cars  
-- POST /api/cars/ – create car  
-- PUT /api/cars/{id}/ – update car  
-- DELETE /api/cars/{id}/ – delete car  
-- GET /api/brands/ – get brands  
+Created by `python manage.py seed_demo`. They are only for a local demonstration (the command refuses
+to run on a hosting).
 
+| Role | Login | Password | What to show |
+|---|---|---|---|
+| Admin | `admin` | `Admin-Demo-2026!` | admin panel (the "Admin panel" link in the menu) |
+| User | `aidar` | `Aidar-Demo-2026!` | has 3 ads and an unread message from Dana |
+| User | `dana` | `Dana-Demo-2026!` | has 3 ads, can write to Aidar |
 
-## How to run
+New users can register on the "Sign up" page (the password must not be too simple).
 
-### Backend
+## 4. Tests
 
-cd webdevdj  
-python -m venv venv  
-venv\Scripts\activate  
-pip install -r requirements.txt  
-python manage.py migrate  
-python manage.py runserver  
+```powershell
+cd dongelek-kz\webdevdj
+python manage.py test        # 39 tests, about 2 seconds, a temporary database is used
+python security_check.py     # 35 attacks on our own API (guessing passwords, forged tokens, ...)
+```
 
-### Frontend
+The tests cover: registration and password rules, login / refresh / logout, roles and access control,
+"nobody reads other people's messages", validation limits of all forms, ads and hidden phone numbers,
+messages and the unread counter, search (also Cyrillic), the whole admin API, request limits and the
+demo data. Expected result: `OK` with no failures. `security_check.py` ends with
+`RESULT: 35 attacks blocked, 0 worked.`
 
-cd Angular  
-npm install  
-ng serve  
+## 5. Demo scenario (about 6 minutes)
 
+| # | Action | Expected result |
+|---|---|---|
+| 1 | Open the site as a guest, use the brand and price filters | the ads are filtered |
+| 2 | Type `camry`, then `2019`, then `almaty` in the search box | ads, brands and sellers are found |
+| 3 | Switch the language RU → EN → KZ | the whole interface and the texts change, the choice is kept after F5 |
+| 4 | Open an ad, press "Show phone" | the number appears (hidden before) |
+| 5 | Log in as `aidar` | the name is in the menu, the red counter on "Messages" shows 2 |
+| 6 | Open "Messages" → the conversation → write a reply | the reply appears, the counter disappears |
+| 7 | "Post an ad": try year `2030` or a price `-15` | the field is red, the button is disabled |
+| 8 | Post a correct ad with specifications and a photo link | the ad appears in "My ads" and in the catalogue |
+| 9 | Open "Profile", change the phone and city | the data is saved |
+| 10 | Log in as `admin` → "Admin panel" | statistics, ads, brands, users, messages |
+| 11 | Admin: add a brand, make a user an admin, block a user, delete a message | all CRUD actions work |
+| 12 | Admin: try to block or delete yourself; try to delete a brand that has ads | refused with a clear message |
+| 13 | Log in as `aidar` and open `/admin-panel` | redirected to the home page (no access) |
+| 14 | Enter 11 wrong passwords in a row | after the 10th the site says "Too many attempts" |
 
-## Project Structure
+## 6. API overview
 
-Web-Dev-Project/
-- Angular/ (frontend)
-- webdevdj/ (backend)
-  - api/
-    - models.py
-    - views.py
-    - serializers.py
-    - urls.py
+| Address | Who | Purpose |
+|---|---|---|
+| `POST /api/register/`, `/api/login/`, `/api/refresh/`, `/api/logout/` | everybody | accounts and tokens |
+| `GET/PUT /api/profile/` | logged in | own profile |
+| `GET /api/cars-cbv/`, `/api/cars-cbv/<id>/` | everybody | ads (list and one ad) |
+| `POST /api/cars-cbv/`, `PUT/DELETE /api/cars-cbv/<id>/` | logged in, **owner only** for PUT / DELETE | create, edit, delete an ad |
+| `GET /api/cars-cbv/<id>/phone/` | everybody (limited) | the "Show phone" button |
+| `GET /api/brands/` | everybody | list of brands |
+| `GET /api/search/?q=` | everybody | search over ads, brands, sellers |
+| `GET /api/sellers/<id>/` | everybody | public page of a seller |
+| `GET /api/my-cars/` | logged in | own ads |
+| `POST /api/messages/`, `GET /api/conversations/`, `/api/conversations/<ad>/<user>/`, `/api/unread-count/` | logged in | messages |
+| `/api/manage/stats|brands|cars|users|messages/` | **admin only** | the admin panel |
 
+## 7. Security in short
 
-## Group Members
+Secrets are read from environment variables (no keys in the code), tokens are signed JWTs (30 minutes,
+cancelled on logout), roles are checked on the server, every form is validated on the server, the number
+of requests is limited, passwords are stored as hashes and must not be weak, packages are updated and
+checked with `pip-audit` / `npm audit`. Details, the list of attacks and honest limits are in
+[`SECURITY.md`](SECURITY.md).
 
-- Yessimbek Yerkebulan 
-- Baiguzhinov Amir 
-- Serikbayev Ali
+## 8. Diagrams
 
+| Use-Case diagram | ER diagram |
+|---|---|
+| ![Use-Case diagram](docs/diagrams/01_use_case.png) | ![ER diagram](docs/diagrams/02_er_diagram.png) |
 
-## Summary
+The sources (`.puml`) can be opened at <https://www.plantuml.com/plantuml/>. The folder also has the
+system architecture and the login sequence.
 
-This project is a full-stack web application using Angular and Django. It includes authentication, CRUD operations, and interaction between frontend and backend through REST API.
+## 9. Project structure
+
+```
+dongelek-kz/
+├── Angular/                     # the website (Angular 21)
+│   ├── proxy.conf.json          # sends /api to the backend while developing
+│   └── src/app/
+│       ├── components/          # pages: home, car-detail, post-car, messages, chat, profile, search, seller, admin/...
+│       ├── services/            # auth, cars, messages, search, admin, i18n (all HTTP requests are here)
+│       ├── interceptors/        # adds the JWT to requests and refreshes it
+│       ├── guards/              # protects pages (logged in / admin)
+│       ├── i18n/translations.ts # all texts in RU / EN / KZ
+│       └── validation.ts        # limits of the forms (the same numbers as on the server)
+├── webdevdj/                    # the server (Django)
+│   ├── api/
+│   │   ├── models.py            # User (Django), Profile, CarBrand, Car, CarImage, Message
+│   │   ├── views.py             # accounts, ads, messages, search
+│   │   ├── admin_api.py         # API of the admin panel
+│   │   ├── serializers.py       # data format and checks
+│   │   ├── validators.py        # limits of all fields
+│   │   ├── throttles.py         # request limits
+│   │   ├── tests.py             # 39 automatic tests
+│   │   ├── migrations/          # includes the list of 64 brands
+│   │   └── management/commands/seed_demo.py
+│   ├── security_check.py        # 35 attacks on our API
+│   ├── .env.example             # settings for a hosting
+│   └── requirements.txt
+├── docs/diagrams/               # Use-Case, ER, architecture, login sequence
+├── SECURITY.md
+└── README.md
+```
+
+## 10. Problems and solutions
+
+| Problem | Solution |
+|---|---|
+| The login page says **"Server error. Check that the backend is running and the migrations are applied"** | The backend is not running, or `python manage.py migrate` was not executed. Start `runserver` in the `webdevdj` folder and run `migrate` |
+| `no such table: token_blacklist_...` in the backend window | Run `python manage.py migrate` |
+| `ng` is not recognized | Use `npx ng serve` |
+| A long list of errors right after `pip install` / `npm install` | The server was running during the installation. Stop both servers, finish the installation, start them again |
+| Forgot a password | `python manage.py changepassword <login>` |
+| "Port is already in use" | Another copy is running. Close it or use `python manage.py runserver 8001` (and change the port in `Angular/proxy.conf.json`) |
+| All sessions were lost after an update | The secret key changed: log in again |
+| Photos from other sites do not load | Photos are links to other sites: they need the internet and the link must stay available |
+
+## 11. Known limits
+
+- Photos are added **by link** (file upload is not implemented yet).
+- SQLite is used: it is enough for a demonstration, a bigger site would need PostgreSQL.
+- The list of ads is not paged and the search reads all ads: fine for hundreds of ads.
+- The site is not published online; for a hosting follow [`SECURITY.md`](SECURITY.md) and `webdevdj/.env.example`.

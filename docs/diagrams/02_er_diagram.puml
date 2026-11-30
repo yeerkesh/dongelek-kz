@@ -1,0 +1,101 @@
+@startuml
+title Dongelek.kz - Entity Relationship (ER) Diagram
+
+hide circles
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype polyline
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1A1A2E
+  HeaderBackgroundColor #E94560
+}
+
+entity "User\n(auth_user)" as User {
+  * id : integer <<PK>>
+  --
+  * username : varchar(150) <<unique>>
+  * email : varchar(254)
+  * password : varchar(128)
+  * is_staff : boolean
+  * is_active : boolean
+  * date_joined : datetime
+  last_login : datetime
+}
+
+entity "Profile" as Profile {
+  * id : integer <<PK>>
+  --
+  * user_id : integer <<FK, unique>>
+  phone : varchar(20)
+  city : varchar(100)
+}
+
+entity "CarBrand" as CarBrand {
+  * id : integer <<PK>>
+  --
+  * name : varchar(100)
+}
+
+entity "Car" as Car {
+  * id : integer <<PK>>
+  --
+  * brand_id : integer <<FK>>
+  owner_id : integer <<FK>>
+  * title : varchar(200)
+  * price : float
+  * year : integer
+  * mileage : integer
+  * description : text
+  image_url : varchar(500)
+  * is_active : boolean
+  * created_at : datetime
+  city : varchar(100)
+  body_type : varchar(20)
+  engine_volume : float
+  fuel_type : varchar(20)
+  transmission : varchar(20)
+  drive : varchar(20)
+  * steering : varchar(10)
+  * customs_cleared : boolean
+  phone : varchar(20)
+  * views_count : integer
+}
+
+entity "CarImage" as CarImage {
+  * id : integer <<PK>>
+  --
+  * car_id : integer <<FK>>
+  * url : varchar(500)
+  * position : smallint
+}
+
+entity "Message" as Message {
+  * id : integer <<PK>>
+  --
+  * sender_id : integer <<FK>>
+  * receiver_id : integer <<FK>>
+  * car_id : integer <<FK>>
+  * text : text
+  * is_read : boolean
+  * created_at : datetime
+}
+
+User ||--o| Profile : "has (1 : 1)"
+User |o--o{ Car : "posts"
+CarBrand ||--o{ Car : "classifies"
+Car ||--o{ CarImage : "has photos"
+Car ||--o{ Message : "is discussed in"
+User ||--o{ Message : "sends"
+User ||--o{ Message : "receives"
+
+legend right
+  PK = primary key
+  FK = foreign key
+  is_staff = true for admins
+  is_active = false for blocked users
+  password = stored as a hash
+  Bullet = required field
+end legend
+
+@enduml

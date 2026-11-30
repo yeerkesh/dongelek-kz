@@ -1,0 +1,74 @@
+@startuml
+title Dongelek.kz - Use Case Diagram
+
+left to right direction
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam nodesep 10
+skinparam ranksep 60
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1A1A2E
+  ArrowColor #1A1A2E
+}
+skinparam package {
+  BorderColor #E94560
+  FontColor #1A1A2E
+}
+
+actor "Admin" as Admin
+actor "Registered User" as User
+actor "Guest" as Guest
+
+' a user can do everything a guest can, an admin everything a user can
+User --|> Guest
+Admin --|> User
+
+package "Admin functions (role: admin)" as A {
+  usecase "View statistics\ndashboard" as UC19
+  usecase "Manage ads" as UC20
+  usecase "Manage brands" as UC21
+  usecase "Manage users\n(roles, block, delete)" as UC22
+  usecase "Moderate messages" as UC23
+}
+
+package "Registered user functions" as U {
+  usecase "Log out" as UC10
+  usecase "Edit profile" as UC11
+  usecase "Post an ad" as UC12
+  usecase "View my ads" as UC13
+  usecase "Edit own ad" as UC14
+  usecase "Delete own ad" as UC15
+  usecase "Send message\nto seller" as UC16
+  usecase "Read and reply\nto messages" as UC17
+  usecase "See unread\nmessages counter" as UC18
+}
+
+package "Guest functions (not logged in)" as G {
+  usecase "Browse ads" as UC1
+  usecase "Filter by\nbrand and price" as UC2
+  usecase "Search ads,\nbrands, sellers" as UC3
+  usecase "View ad details" as UC4
+  usecase "View seller page" as UC5
+  usecase "Show seller phone" as UC6
+  usecase "Switch language\n(RU / EN / KZ)" as UC7
+  usecase "Register" as UC8
+  usecase "Log in" as UC9
+}
+
+Admin --> A
+User --> U
+Guest --> G
+
+' relations between use cases
+UC2 .> UC1 : <<extend>>
+UC6 .> UC4 : <<extend>>
+UC16 .> UC4 : <<extend>>
+UC14 .> UC13 : <<extend>>
+UC15 .> UC13 : <<extend>>
+UC12 ..> UC9 : <<include>>
+UC16 ..> UC9 : <<include>>
+
+@enduml

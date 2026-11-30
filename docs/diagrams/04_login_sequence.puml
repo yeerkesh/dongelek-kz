@@ -1,0 +1,43 @@
+@startuml
+title Login with JWT tokens and automatic refresh
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+
+actor User
+participant "Angular site" as FE
+participant "Django API" as API
+database "Database" as DB
+
+== Login ==
+User -> FE : username + password
+FE -> API : POST /api/login/
+API -> API : check request limit (10 per minute)
+API -> DB : find user, compare password hash
+DB --> API : user
+API --> FE : access token (30 min) + refresh token (7 days)
+FE -> FE : keep tokens in the browser
+
+== Using the site ==
+User -> FE : open "My ads"
+FE -> API : GET /api/my-cars/\nAuthorization: Bearer <access>
+API -> API : verify signature and role
+API --> FE : 200 OK + JSON
+FE --> User : shows the page
+
+== Access token expired ==
+FE -> API : GET /api/my-cars/ (old token)
+API --> FE : 401 Unauthorized
+FE -> API : POST /api/refresh/ (refresh token)
+API --> FE : new access token
+FE -> API : repeat the request
+API --> FE : 200 OK
+
+== Logout ==
+User -> FE : click "Log out"
+FE -> API : POST /api/logout/ (refresh token)
+API -> DB : put the refresh token into the black list
+FE -> FE : delete tokens from the browser
+
+@enduml

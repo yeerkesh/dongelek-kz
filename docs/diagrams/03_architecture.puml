@@ -1,0 +1,42 @@
+@startuml
+title Dongelek.kz - System Architecture
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1A1A2E
+}
+
+actor "User\n(browser)" as U
+
+rectangle "Frontend - Angular 21 (TypeScript)" as FE #F4F5F7 {
+  rectangle "Pages\n(home, ad, post ad, messages,\nprofile, search, admin panel)" as Pages
+  rectangle "Services\n(auth, cars, messages,\nsearch, admin)" as Services
+  rectangle "HTTP interceptor\n(adds JWT, refreshes it)" as Interceptor
+  rectangle "i18n (RU / EN / KZ)\nand form validation" as I18n
+}
+
+rectangle "Backend - Django 6.1 + Django REST Framework" as BE #F4F5F7 {
+  rectangle "REST API\n/api/...  (JSON)" as API
+  rectangle "Security\nJWT login, roles,\nrequest limits, validators" as Sec
+  rectangle "Admin API\n/api/manage/...  (staff only)" as AdminAPI
+}
+
+database "SQLite\n(users, ads, brands,\nmessages)" as DB
+
+cloud "Photo hosts\n(links to images)" as Photos
+
+U --> Pages : opens the site
+Pages --> Services
+Pages ..> I18n
+Services --> Interceptor
+Interceptor --> API : HTTP / JSON\n(Authorization: Bearer token)
+API --> Sec
+API --> AdminAPI
+API --> DB : Django ORM
+AdminAPI --> DB
+Pages ..> Photos : shows photos
+
+@enduml
