@@ -12,7 +12,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.password_validation import validate_password
 from .serializers import CustomTokenObtainPairSerializer
-from .throttles import DEFAULT_THROTTLES, LoginThrottle, MessageThrottle, PhoneThrottle, RegisterThrottle
+from .throttles import AssistantThrottle, DEFAULT_THROTTLES, LoginThrottle, MessageThrottle, PhoneThrottle, RegisterThrottle
+from . import assistant
 from django.shortcuts import get_object_or_404
 from django.db.models import Q, F
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -473,3 +474,35 @@ class LogoutView(APIView):
             except TokenError:
                 pass   # already invalid - nothing to cancel
         return Response(status=204)
+
+
+# ----------- AI ASSISTANT -----------
+
+class AssistantAPIView(APIView):
+    """AI assistant for choosing a car.
+    GET  /api/assistant/  -> {"ai_enabled": true/false}
+    POST /api/assistant/  {"message": "...", "lang": "ru", "filters": {...}, "history": ["..."]}
+         -> {"mode", "reply", "filters", "relaxed", "cars", "total"}"""
+    permission_classes = [AllowAny]
+    throttle_classes = [AssistantThrottle, *DEFAULT_THROTTLES]
+
+    def get(self, request):
+        return Response({'ai_enabled': bool(assistant.gemini_key())})
+
+    def post(self, request):
+        message = request.data.get('message')
+        if not isinstance(message, str) or not message.strip():
+            return Response({'error': 'Write a question', 'code': 'required'}, status=400)
+        message = ' '.join(message.split())
+        if len(message) > assistant.MAX_MESSAGE:
+            return Response({'error': f'At most {assistant.MAX_MESSAGE} characters', 'code': 'too_long'},
+                            status=400)
+        lang = request.data.get('lang')
+        history = request.data.get('history')
+        if not isinstance(history, list):
+            history = []
+        history = [' '.join(h.split())[:assistant.MAX_MESSAGE] for h in history
+                   if isinstance(h, str)][-assistant.MAX_HISTORY:]
+        previous = request.data.get('filters')
+        return Response(assistant.answer(message, lang=lang, previous=previous, history=history))
+

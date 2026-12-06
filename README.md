@@ -18,6 +18,7 @@ three interface languages (RU / EN / KZ) and an admin panel with roles.
 | **Multilanguage** | Russian, English and Kazakh; the language is chosen in the menu and remembered; all texts, errors and form hints are translated (266 phrases) |
 | **Search** | one search box over **three kinds of data**: ads, brands and sellers; Cyrillic and Latin, case does not matter; the catalogue also has brand and price filters |
 | **Admin panel** | CRUD for brands, users and ads, moderation of messages, statistics dashboard; **roles** (admin / user), blocking of users; pages and API are closed for non-admins |
+| **AI assistant** (extra) | a chat window on every page: the buyer describes the car in plain words (RU / EN / KZ), the assistant turns it into filters, shows **real ads from our database** and explains why each one fits; Google Gemini when a key is set, a built-in word parser otherwise |
 
 Also: validation of every form (the server checks it too), protection against password guessing, tests.
 Diagrams (Use-Case, ER, architecture, login) are in [`docs/diagrams`](docs/diagrams), the security
@@ -42,7 +43,8 @@ python -m venv .venv
 
 python -m pip install -r requirements.txt
 python manage.py migrate          # creates the database and 64 car brands
-python manage.py seed_demo        # demo accounts, 6 ads, one conversation (safe to repeat)
+python manage.py seed_demo        # demo accounts, 20 ads with photos, one conversation (safe to repeat)
+python manage.py seed_demo --refresh   # also puts the newest photos and descriptions on the demo ads
 python manage.py runserver
 ```
 
@@ -71,23 +73,44 @@ to run on a hosting).
 | Role | Login | Password | What to show |
 |---|---|---|---|
 | Admin | `admin` | `Admin-Demo-2026!` | admin panel (the "Admin panel" link in the menu) |
-| User | `aidar` | `Aidar-Demo-2026!` | has 3 ads and an unread message from Dana |
-| User | `dana` | `Dana-Demo-2026!` | has 3 ads, can write to Aidar |
+| User | `aidar` | `Aidar-Demo-2026!` | has 6 ads and an unread message from Dana |
+| User | `dana` | `Dana-Demo-2026!` | has 5 ads, can write to Aidar |
+| User | `timur` | `Timur-Demo-2026!` | has 5 ads (Prado, Elantra, L200, Granta, Tesla) |
+| User | `aliya` | `Aliya-Demo-2026!` | has 4 ads (Sportage, Polo, RAV4, Carnival) |
+
+The demo photos are from Wikimedia Commons under free licences, see [`docs/PHOTO_CREDITS.md`](docs/PHOTO_CREDITS.md).
 
 New users can register on the "Sign up" page (the password must not be too simple).
+
+## AI assistant: how to turn on Gemini (optional)
+
+Without any setup the assistant works in the **basic mode** (it understands budget, body type, year,
+gearbox, drive, fuel and city in RU / EN / KZ). For the **AI mode**:
+
+1. Open https://aistudio.google.com/apikey, sign in with a Google account and press **Create API key**
+   (free, no card needed for the free tier).
+2. Create the file `webdevdj\.env` (next to `manage.py`) with one line:
+   ```
+   GEMINI_API_KEY=paste-your-key-here
+   ```
+   The file is in `.gitignore`: **never commit it and never paste the key into a chat**.
+3. Restart `runserver`. The assistant window now shows a green "Gemini" badge.
+
+Optional: `GEMINI_MODEL=gemini-3.5-flash-lite` (the default) can be changed to another model from AI Studio.
+If Gemini does not answer (no internet, limit reached), the assistant switches to the basic mode by itself.
 
 ## 4. Tests
 
 ```powershell
 cd dongelek-kz\webdevdj
-python manage.py test        # 39 tests, about 2 seconds, a temporary database is used
+python manage.py test        # 52 tests, about 2 seconds, a temporary database is used
 python security_check.py     # 35 attacks on our own API (guessing passwords, forged tokens, ...)
 ```
 
 The tests cover: registration and password rules, login / refresh / logout, roles and access control,
 "nobody reads other people's messages", validation limits of all forms, ads and hidden phone numbers,
-messages and the unread counter, search (also Cyrillic), the whole admin API, request limits and the
-demo data. Expected result: `OK` with no failures. `security_check.py` ends with
+messages and the unread counter, search (also Cyrillic), the whole admin API, request limits, the
+AI assistant (both modes, with a fake Gemini) and the demo data. Expected result: `OK` with no failures. `security_check.py` ends with
 `RESULT: 35 attacks blocked, 0 worked.`
 
 ## 5. Demo scenario (about 6 minutes)
@@ -108,6 +131,8 @@ demo data. Expected result: `OK` with no failures. `security_check.py` ends with
 | 12 | Admin: try to block or delete yourself; try to delete a brand that has ads | refused with a clear message |
 | 13 | Log in as `aidar` and open `/admin-panel` | redirected to the home page (no access) |
 | 14 | Enter 11 wrong passwords in a row | after the 10th the site says "Too many attempts" |
+| 15 | Press "AI assistant" (bottom right) and write `семейный кроссовер до 17 млн, автомат` | real ads with a reason for each, the understood filters as chips |
+| 16 | Continue: `а с пробегом до 30 тыс?`, then switch to EN and ask `cheap sedan` | the assistant keeps the earlier conditions and answers in English |
 
 ## 6. API overview
 
@@ -123,6 +148,7 @@ demo data. Expected result: `OK` with no failures. `security_check.py` ends with
 | `GET /api/sellers/<id>/` | everybody | public page of a seller |
 | `GET /api/my-cars/` | logged in | own ads |
 | `POST /api/messages/`, `GET /api/conversations/`, `/api/conversations/<ad>/<user>/`, `/api/unread-count/` | logged in | messages |
+| `GET/POST /api/assistant/` | everybody (15 questions a minute) | AI assistant: `{"message", "lang", "filters"}` → reply, filters, cars with reasons |
 | `/api/manage/stats|brands|cars|users|messages/` | **admin only** | the admin panel |
 
 ## 7. Security in short
@@ -158,16 +184,18 @@ dongelek-kz/
 ├── webdevdj/                    # the server (Django)
 │   ├── api/
 │   │   ├── models.py            # User (Django), Profile, CarBrand, Car, CarImage, Message
-│   │   ├── views.py             # accounts, ads, messages, search
+│   │   ├── views.py             # accounts, ads, messages, search, assistant
+│   │   ├── assistant.py         # AI assistant: word parser, search, Gemini
+│   │   ├── demo_photos.py       # photo links of the demo ads
 │   │   ├── admin_api.py         # API of the admin panel
 │   │   ├── serializers.py       # data format and checks
 │   │   ├── validators.py        # limits of all fields
 │   │   ├── throttles.py         # request limits
-│   │   ├── tests.py             # 39 automatic tests
+│   │   ├── tests.py             # 52 automatic tests
 │   │   ├── migrations/          # includes the list of 64 brands
 │   │   └── management/commands/seed_demo.py
 │   ├── security_check.py        # 35 attacks on our API
-│   ├── .env.example             # settings for a hosting
+│   ├── .env.example             # settings for a hosting (and GEMINI_API_KEY)
 │   └── requirements.txt
 ├── docs/diagrams/               # Use-Case, ER, architecture, login sequence
 ├── SECURITY.md
@@ -190,6 +218,9 @@ dongelek-kz/
 ## 11. Known limits
 
 - Photos are added **by link** (file upload is not implemented yet).
+- The AI mode needs the internet and a free Gemini key; the free tier has daily limits and Google may use
+  the questions to improve its products, so the chat says "do not write personal data". Without a key
+  (or offline) the assistant answers in the basic mode.
 - SQLite is used: it is enough for a demonstration, a bigger site would need PostgreSQL.
 - The list of ads is not paged and the search reads all ads: fine for hundreds of ads.
 - The site is not published online; for a hosting follow [`SECURITY.md`](SECURITY.md) and `webdevdj/.env.example`.

@@ -16,6 +16,24 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def load_env_file(path):
+    """Reads KEY=value lines from webdevdj/.env (if the file exists).
+    Real environment variables win. The file is in .gitignore: never commit it."""
+    try:
+        lines = path.read_text(encoding='utf-8-sig').splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file(BASE_DIR / '.env')
+
+
 def env_list(name, default=''):
     """A comma separated environment variable -> list."""
     return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
@@ -152,6 +170,7 @@ REST_FRAMEWORK = {
         'register': '10/hour',    # new accounts from one IP address
         'phone': '30/hour',       # "Show phone" (protects against collecting numbers)
         'messages': '40/min',     # sending messages
+        'assistant': '15/min',    # questions to the AI assistant from one IP address
     },
     # How many proxy servers are in front of Django. 0 = none (the real IP is used,
     # a fake X-Forwarded-For header cannot be used to avoid the limits).

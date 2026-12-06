@@ -1,0 +1,90 @@
+@if (!open) {
+  <button class="fab" type="button" (click)="toggle()" [attr.aria-label]="'assistant.open' | t">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 11l.95 2.55L22.5 16.5l-2.55.95L19 20l-.95-2.55-2.55-.95 2.55-.95L19 13zM5 15l.7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7L5 15z"/></svg>
+    <span>{{ 'assistant.open' | t }}</span>
+  </button>
+}
+
+@if (open) {
+  <section class="panel" role="dialog" [attr.aria-label]="'assistant.title' | t">
+    <header>
+      <div class="head-text">
+        <h2>{{ 'assistant.title' | t }}</h2>
+        <p>
+          @if (aiEnabled === true) { <span class="badge ai">● {{ 'assistant.modeAi' | t }}</span> }
+          @else if (aiEnabled === false) {
+            <span class="badge basic" [title]="'assistant.modeBasicHint' | t">● {{ 'assistant.modeBasic' | t }}</span>
+          }
+          {{ 'assistant.subtitle' | t }}
+        </p>
+      </div>
+      @if (items.length) {
+        <button class="ghost" type="button" (click)="newSearch()">{{ 'assistant.newSearch' | t }}</button>
+      }
+      <button class="close" type="button" (click)="toggle()" [attr.aria-label]="'assistant.close' | t">✕</button>
+    </header>
+
+    <div class="scroller" #scroller>
+      <div class="msg bot">
+        <p>{{ 'assistant.greeting' | t }}</p>
+      </div>
+      @if (!items.length) {
+        <div class="examples">
+          @for (key of examples; track key) {
+            <button type="button" (click)="useExample(key)">{{ key | t }}</button>
+          }
+        </div>
+      }
+
+      @for (item of items; track $index) {
+        <div class="msg" [class.user]="item.role === 'user'" [class.bot]="item.role === 'bot'" [class.error]="item.error">
+          <p>{{ item.text }}</p>
+          @if (item.chips?.length) {
+            <div class="chips">
+              <span class="chips-label">{{ 'assistant.understood' | t }}</span>
+              @for (chip of item.chips; track $index) { <span class="chip">{{ chip }}</span> }
+            </div>
+          }
+        </div>
+        @if (item.cars?.length) {
+          <div class="cars">
+            @for (car of item.cars; track car.id) {
+              <button type="button" class="car" (click)="openCar(car)">
+                <div class="photo">
+                  @if (car.image_url) { <img [src]="car.image_url" [alt]="car.title" loading="lazy" referrerpolicy="no-referrer" /> }
+                </div>
+                <div class="info">
+                  <div class="row">
+                    <strong>{{ car.title }}</strong>
+                    <span class="price">{{ car.price | price }} ₸</span>
+                  </div>
+                  <span class="meta">{{ car.year }} · {{ car.mileage | price }} {{ 'common.km' | t }}@if (car.city) { · {{ car.city }} }</span>
+                  @if (car.reason) { <span class="reason">{{ car.reason }}</span> }
+                </div>
+              </button>
+            }
+            @if (item.total && item.total > item.cars!.length) {
+              <p class="total">{{ 'assistant.total' | t: { n: item.total } }}</p>
+            }
+          </div>
+        }
+      }
+
+      @if (busy) {
+        <div class="msg bot typing"><span></span><span></span><span></span> {{ 'assistant.thinking' | t }}</div>
+      }
+    </div>
+
+    <footer>
+      <div class="input-row">
+        <textarea #box rows="1" [(ngModel)]="input" [maxlength]="maxLength" (keydown)="onKey($event)"
+                  [placeholder]="'assistant.placeholder' | t" [disabled]="busy"></textarea>
+        <button class="send" type="button" (click)="send()" [disabled]="busy || !input.trim()"
+                [attr.aria-label]="'assistant.send' | t">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
+        </button>
+      </div>
+      @if (aiEnabled) { <p class="privacy">{{ 'assistant.privacy' | t }}</p> }
+    </footer>
+  </section>
+}

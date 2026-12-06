@@ -22,6 +22,16 @@ class PhoneThrottle(IPRateThrottle):
     scope = 'phone'
 
 
+class AssistantThrottle(IPRateThrottle):
+    """AI assistant questions (each one can cost a request to Gemini)."""
+    scope = 'assistant'
+
+    def get_cache_key(self, request, view):
+        if request.method != 'POST':
+            return None
+        return super().get_cache_key(request, view)
+
+
 class MessageThrottle(SimpleRateThrottle):
     """Limits sending messages (reading them is not limited by this rule)."""
     scope = 'messages'

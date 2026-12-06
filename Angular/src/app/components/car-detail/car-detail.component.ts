@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -45,16 +47,39 @@ export class CarDetailComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  private destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.carService.getCar(id).subscribe({
-      next: car => { this.car = car; this.isLoading = false; this.cdr.detectChanges(); },
-      error: () => {
-        this.errorMessage = this.i18n.t('error.adNotFound');
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      }
+    // Angular reuses this page when we go from one car to another (/cars/1 -> /cars/2),
+    // so we listen to the id in the address instead of reading it only once.
+    this.route.paramMap.pipe(
+      switchMap(params => {
+        this.resetState();
+        // an error must not stop listening, otherwise the next car would not open
+        return this.carService.getCar(Number(params.get('id'))).pipe(catchError(() => of(null)));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(car => {
+      this.car = car;
+      if (!car) this.errorMessage = this.i18n.t('error.adNotFound');
+      this.isLoading = false;
+      this.cdr.detectChanges();
     });
+  }
+
+  /** clears everything that belongs to the previous car */
+  private resetState(): void {
+    this.car = null;
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.selectedPhoto = 0;
+    this.phone = '';
+    this.phoneError = '';
+    this.showMessageBox = false;
+    this.messageText = '';
+    window.scrollTo({ top: 0 });
+    this.cdr.detectChanges();
   }
 
   get isOwner(): boolean {

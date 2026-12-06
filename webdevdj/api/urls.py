@@ -23,6 +23,7 @@ urlpatterns = [
     path('profile/', views.ProfileAPIView.as_view()),
     path('search/', views.SearchAPIView.as_view()),
     path('sellers/<int:pk>/', views.SellerAPIView.as_view()),
+    path('assistant/', views.AssistantAPIView.as_view()),
 ]
 
 

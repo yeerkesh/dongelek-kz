@@ -3,7 +3,10 @@ Automatic tests of the Dongelek.kz API.   Run:   python manage.py test
 
 They use a temporary database: your real data (db.sqlite3) is not touched.
 """
+import json
+import os
 from datetime import date
+from unittest import mock
 
 from django.contrib.auth.hashers import PBKDF2PasswordHasher
 from django.contrib.auth.models import User
@@ -391,9 +394,169 @@ class DemoDataTests(APITestCase):
         cache.clear()
         call_command('seed_demo', verbosity=0)
         call_command('seed_demo', verbosity=0)                                         # second run: no duplicates
-        self.assertEqual((User.objects.count(), Car.objects.count(), Message.objects.count()), (3, 6, 3))
+        self.assertEqual((User.objects.count(), Car.objects.count(), Message.objects.count()), (5, 20, 3))
+        self.assertFalse(Car.objects.filter(image_url='').exists())                    # every demo ad has a photo
+        self.assertTrue(all(c.images.exists() for c in Car.objects.all()))             # and a gallery
         res = APIClient().post('/api/login/', {'username': 'admin', 'password': 'Admin-Demo-2026!'}, format='json')
         self.assertEqual(res.status_code, 200)
         self.assertTrue(User.objects.get(username='admin').is_staff)
-        self.assertEqual(len(APIClient().get('/api/cars-cbv/').json()), 6)
+        self.assertEqual(len(APIClient().get('/api/cars-cbv/').json()), 20)
         self.assertEqual(APIClient().get('/api/search/', {'q': 'camry'}).json()['cars'][0]['title'], 'Toyota Camry 70')
+
+    def test_seed_demo_refresh_updates_only_demo_ads(self):
+        cache.clear()
+        call_command('seed_demo', verbosity=0)
+        camry = Car.objects.get(title='Toyota Camry 70')
+        camry.image_url = 'https://example.com/old.jpg'
+        camry.description = 'old text'
+        camry.save()
+        mine = Car.objects.create(owner=User.objects.get(username='aidar'), brand=camry.brand,
+                                  title='My own car', year=2015, price=1_000_000, mileage=1,
+                                  description='my text', image_url='https://example.com/mine.jpg')
+        call_command('seed_demo', '--refresh', verbosity=0)
+        camry.refresh_from_db()
+        mine.refresh_from_db()
+        self.assertIn('upload.wikimedia.org', camry.image_url)
+        self.assertIn('Один хозяин', camry.description)
+        self.assertEqual(camry.images.count(), 1)                                      # old gallery replaced
+        self.assertEqual((mine.image_url, mine.description),                           # user ad untouched
+                         ('https://example.com/mine.jpg', 'my text'))
+        self.assertEqual(Car.objects.count(), 21)
+
+
+# --------------------------------------------------------------- AI assistant
+class _FakeResponse:
+    """What urllib returns: a Gemini answer with the given JSON inside."""
+
+    def __init__(self, payload):
+        self.body = json.dumps({'candidates': [{'content': {'parts': [{'text': json.dumps(payload)}]}}]}).encode()
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+@FAST
+@mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+class AssistantTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        call_command('seed_demo', verbosity=0)
+        self.client = APIClient()
+
+    def ask(self, message, **extra):
+        return self.client.post('/api/assistant/', {'message': message, **extra}, format='json')
+
+    def test_basic_mode_understands_russian(self):
+        res = self.ask('кроссовер до 17 млн, автомат, не старше 2020', lang='ru')
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data['mode'], 'basic')
+        f = data['filters']
+        self.assertEqual((f['body_types'], f['price_max'], f['year_min']), (['suv'], 17_000_000, 2020))
+        self.assertTrue(data['cars'])
+        for car in data['cars']:                           # only real ads that match
+            obj = Car.objects.get(pk=car['id'])
+            self.assertEqual(obj.body_type, 'suv')
+            self.assertLessEqual(obj.price, 17_000_000)
+            self.assertGreaterEqual(obj.year, 2020)
+            self.assertTrue(car['reason'])
+
+    def test_basic_mode_understands_english_and_kazakh(self):
+        f = self.ask('sedan between 5 and 10 million', lang='en').json()['filters']
+        self.assertEqual((f['body_types'], f['price_min'], f['price_max']), (['sedan'], 5_000_000, 10_000_000))
+        f = self.ask('Алматыда 12 млн-ға дейін гибрид', lang='kk').json()['filters']
+        self.assertEqual((f['cities'], f['fuel_types'], f['price_max']), (['Almaty'], ['hybrid'], 12_000_000))
+
+    def test_follow_up_keeps_previous_conditions(self):
+        first = self.ask('кроссовер до 20 млн').json()
+        second = self.ask('а с полным приводом?', filters=first['filters']).json()
+        self.assertEqual(second['filters']['body_types'], ['suv'])
+        self.assertEqual(second['filters']['drive'], 'full')
+
+    def test_slang_and_word_forms_of_brands(self):
+        self.assertEqual(self.ask('порш какие есть').json()['filters']['brands'], ['Porsche'])
+        self.assertEqual(self.ask('хочу тойоту').json()['filters']['brands'], ['Toyota'])
+        self.assertEqual(self.ask('бэха до 40 млн').json()['filters']['brands'], ['BMW'])
+
+    def test_unclear_follow_up_does_not_repeat_the_old_search(self):
+        first = self.ask('кроссовер до 20 млн').json()
+        data = self.ask('мяу', filters=first['filters']).json()
+        self.assertEqual(data['cars'], [])
+        self.assertEqual(data['filters']['body_types'], ['suv'])          # the context is kept
+        cheaper = self.ask('а подешевле?', filters=first['filters']).json()
+        self.assertEqual(cheaper['filters']['price_max'], 16_000_000)
+
+    def test_nothing_exact_relaxes_conditions_and_says_so(self):
+        data = self.ask('пикап в Астане').json()       # the only pickup is in Aktobe
+        self.assertIn('cities', data['relaxed'])
+        self.assertEqual(Car.objects.get(pk=data['cars'][0]['id']).body_type, 'pickup')
+
+    def test_greeting_gets_a_hint_and_bad_input_is_refused(self):
+        data = self.ask('привет').json()
+        self.assertEqual(data['cars'], [])
+        self.assertTrue(data['reply'])
+        self.assertEqual(self.ask('').status_code, 400)
+        self.assertEqual(self.ask('a' * 501).status_code, 400)
+        bad = self.ask('седан', filters={'price_max': 'DROP TABLE', 'drive': '<script>', 'brands': ['NoSuch']})
+        self.assertEqual(bad.status_code, 200)
+        self.assertEqual((bad.json()['filters']['drive'], bad.json()['filters']['brands']), ('', []))
+
+    def test_questions_are_limited(self):
+        for _ in range(15):
+            self.ask('седан')
+        self.assertEqual(self.ask('седан').status_code, 429)
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key'})
+    @mock.patch('api.assistant.urllib.request.urlopen')
+    def test_ai_mode_uses_gemini_but_only_real_ads(self, urlopen):
+        camry = Car.objects.get(title='Toyota Camry 70')
+        urlopen.side_effect = [
+            _FakeResponse({'intent': 'search', 'reset': True, 'filters': {
+                'brands': ['Toyota'], 'body_types': ['sedan', 'spaceship'], 'price_max': 20_000_000}}),
+            _FakeResponse({'reply': 'Вот что нашлось.', 'picks': [
+                {'id': 99999, 'reason': 'invented car'},          # not in the list -> dropped
+                {'id': camry.id, 'reason': 'Комфортный седан в бюджете.'}]}),
+        ]
+        self.assertTrue(self.client.get('/api/assistant/').json()['ai_enabled'])
+        data = self.ask('надёжный седан тойота до 20 млн').json()
+        self.assertEqual(data['mode'], 'ai')
+        self.assertEqual(data['filters']['body_types'], ['sedan'])          # unknown value removed
+        self.assertEqual([c['id'] for c in data['cars']], [camry.id])
+        self.assertEqual(data['cars'][0]['reason'], 'Комфортный седан в бюджете.')
+        sent = urlopen.call_args_list[0].args[0]
+        self.assertEqual(sent.get_header('X-goog-api-key'), 'test-key')     # key in a header, not in the URL
+        self.assertNotIn('test-key', sent.full_url)
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key'})
+    @mock.patch('api.assistant.urllib.request.urlopen')
+    def test_ai_off_topic_is_politely_refused(self, urlopen):
+        # Gemini (wrongly) tries to answer a programming task: the server sends the fixed refusal instead
+        urlopen.side_effect = [_FakeResponse({'intent': 'other', 'reset': False, 'filters': {'price_max': 1_000_000},
+                                              'answer': 'Use len(set(nums)) in Python.'})]
+        data = self.ask('Дан список чисел nums = [1, 2, 3, 1], верните True...', filters={'drive': 'full'}).json()
+        self.assertEqual((data['kind'], data['cars']), ('chat', []))
+        self.assertIn('только с выбором машины', data['reply'])
+        self.assertNotIn('Python', data['reply'])
+        self.assertEqual(data['filters']['price_max'], None)               # nothing taken from the numbers
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key'})
+    @mock.patch('api.assistant.urllib.request.urlopen')
+    def test_ai_answers_questions_about_cars(self, urlopen):
+        urlopen.side_effect = [_FakeResponse({'intent': 'question', 'filters': {},
+                                              'answer': 'Вариатор - это коробка без ступеней.'})]
+        data = self.ask('что такое вариатор?').json()
+        self.assertEqual((data['kind'], data['reply']), ('chat', 'Вариатор - это коробка без ступеней.'))
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key'})
+    @mock.patch('api.assistant.urllib.request.urlopen', side_effect=OSError('no internet'))
+    def test_without_internet_falls_back_to_basic_mode(self, _urlopen):
+        data = self.ask('седан до 10 млн').json()
+        self.assertEqual(data['mode'], 'basic')
+        self.assertTrue(data['cars'])
+

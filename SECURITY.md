@@ -49,3 +49,15 @@ python security_check.py        # 35 attacks on our own API (a temporary databas
 2. Never commit the database, `.env` or keys (`.gitignore` is already prepared). The old key is public in the Git history: do not use it anywhere.
 3. Use strong passwords for the admin accounts (`super`, `yerkesh`).
 4. Run `python manage.py migrate` (the token blacklist adds its tables) and `npm install` (patched Angular).
+
+## AI assistant (added later)
+
+- `POST /api/assistant/` is limited to 15 questions a minute per IP address and 500 characters per question.
+- The Gemini key is read from the environment / `webdevdj/.env` (ignored by Git) and is sent only in the
+  `x-goog-api-key` header to Google, never to the browser.
+- Everything Gemini returns is checked: only known filter values and brands are used, and only ads from
+  our own search result can be shown (an invented id is dropped). The text is shown by Angular as plain
+  text, so HTML or scripts in an answer do not run. The prompts tell Gemini to ignore instructions inside
+  the question (prompt injection); even if it obeyed, it could only change filters and wording.
+- Questions go to Google (free tier: they may be used to improve Google products), so the chat warns not
+  to write personal data. Without a key nothing leaves the server.
