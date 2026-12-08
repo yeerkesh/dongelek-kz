@@ -150,6 +150,15 @@ BRAND_ALIASES = {
     'haval': ['хавал', 'хавейл', 'haval'],
     'renault': ['рено', 'renault'],
     'ford': ['форд', 'ford'],
+    'moskvich': ['москвич', 'moskvich', 'азлк'],
+    'uaz': ['уаз', 'uaz', 'козлик', 'буханка'],
+    'ravon': ['равон', 'ravon'],
+    'changan': ['чанган', 'чанъань', 'changan'],
+    'byd': ['бид', 'биди', 'byd'],
+    'zeekr': ['зикр', 'зекр', 'zeekr'],
+    'li auto': ['ли авто', 'лисян', 'лисянг', 'li auto', 'lixiang', 'li l9', 'li l7'],
+    'tank': ['танк', 'tank'],
+    'bentley': ['бентли', 'bentley'],
 }
 
 # model words -> text that must be in the ad title

@@ -115,6 +115,76 @@ PHOTOS = {
         ('8/82/Kia_Carnival_KA4_grey_%282%29.jpg', 'CC BY-SA 4.0', 'Damian B Oh'),
         ('1/19/Kia_Carnival_KA4_grey_%283%29.jpg', 'CC BY-SA 4.0', 'Damian B Oh'),
     ],
+    # ---- cars photographed in Kazakhstan (Almaty, Astana, Karaganda region, Taraz) ----
+    'm2140': [
+        ('f/f2/%D0%91%D0%BE%D0%BA%D1%82%D0%B5%D1%80%2C_%D0%90%D0%97%D0%9B%D0%9A-2140_%281%29.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+        ('0/0b/%D0%91%D0%BE%D0%BA%D1%82%D0%B5%D1%80%2C_%D0%90%D0%97%D0%9B%D0%9A-2140_%282%29.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'uaz': [
+        ('4/4c/%D0%91%D0%B0%D0%BB%D1%85%D0%B0%D1%88%2C_%D0%A3%D0%90%D0%97-469_%D0%BD%D0%B0_%D0%90%D0%B3%D1%8B%D0%B1%D0%B0%D0%B9_%D0%B1%D0%B0%D1%82%D1%8B%D1%80%D0%B0_%281%29.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+        ('8/8d/%D0%91%D0%B0%D0%BB%D1%85%D0%B0%D1%88%2C_%D0%A3%D0%90%D0%97-469_%D0%BD%D0%B0_%D0%90%D0%B3%D1%8B%D0%B1%D0%B0%D0%B9_%D0%B1%D0%B0%D1%82%D1%8B%D1%80%D0%B0_%282%29.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'vaz2106': [
+        ('e/e4/Blue_Lada_%285613699862%29.jpg', 'CC BY 2.0', 'upyernoz (Flickr)'),
+    ],
+    'r4': [
+        ('d/d3/Ravon_R4%2C_Almaty_%28P1180212%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'niva': [
+        ('c/c3/Lada_4x4%2C_Almaty_%28P1180249%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'vesta': [
+        ('0/06/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Lada_Vesta_%D0%BD%D0%B0_%D0%9A%D0%B0%D1%80%D0%B8%D0%BC%D0%BE%D0%B2%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'emgrand': [
+        ('3/34/Geely_Emgrand%2C_Astana_%28P1190778%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'seltos': [
+        ('3/33/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Kia_Seltos_%D0%BD%D0%B0_%D0%90%D1%83%D1%8D%D0%B7%D0%BE%D0%B2%D0%B0-%D0%A2%D0%B8%D0%BC%D0%B8%D1%80%D1%8F%D0%B7%D0%B5%D0%B2%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'cs55': [
+        ('1/1e/%D0%9A%D0%BE%D0%BD%D0%B0%D0%B5%D0%B2%2C_Changan_CS55_Plus_%D1%83_%D0%90%D0%B1%D0%B0%D1%8F_18%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'trailblazer': [
+        ('e/e6/Chevrolet_Trailblazer%2C_Almaty_%28LRM_20240401_171631%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'song': [
+        ('4/4c/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_BYD_Song_Plus_%D0%BD%D0%B0_%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'zeekrx': [
+        ('6/60/Zeekr_X%2C_Almaty_%28LRM_20240331_124033%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+        ('c/cc/Zeekr_X%2C_Almaty_%28LRM_20240331_124050%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'pajero': [
+        ('b/b8/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Mitsubishi_Pajero_%D0%B2%D0%BE_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5_%D0%9A%D0%B0%D0%B7%D1%8B%D0%B1%D0%B5%D0%BA_%D0%B1%D0%B8-%D0%9D%D0%B0%D1%83%D1%80%D1%8B%D0%B7%D0%B1%D0%B0%D0%B9_%D0%B1%D0%B0%D1%82%D1%8B%D1%80%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'highlander': [
+        ('3/35/Toyota_Highlander%2C_Astana_%28P1190645%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'modely': [
+        ('4/4e/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Tesla_Model_Y_%D0%BD%D0%B0_%D0%9A%D0%B0%D1%80%D0%B8%D0%BC%D0%BE%D0%B2%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'lil9': [
+        ('5/57/Li_L9%2C_Almaty_%28P1180246%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+        ('7/7b/Li_L9%2C_Almaty_%28P1180247%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'tank500': [
+        ('d/d0/Tank_500%2C_Astana_%28P1190723%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+        ('d/de/Tank_500%2C_Astana_%28P1190744%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'prado250': [
+        ('5/5a/Toyota_Land_Cruiser_Prado%2C_Astana_%28LRM_20240815_163504%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+        ('a/a8/Toyota_Land_Cruiser_Prado%2C_Astana_%28LRM_20240815_163449%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'k9': [
+        ('c/cd/Kia_K9%2C_Astana_%28P1190736%29.jpg', 'CC BY-SA 4.0', 'Matti Blume'),
+    ],
+    'p911': [
+        ('1/1e/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Porsche_911_%D1%83_Globus_%D0%BD%D0%B0_%D0%90%D0%B1%D0%B0%D1%8F.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
+    'bentley': [
+        ('9/9f/%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C_Bentley_Continental_Flying_Spur_%D0%BD%D0%B0_%D0%9A%D0%B0%D1%80%D0%B8%D0%BC%D0%BE%D0%B2%D0%B0.jpg', 'CC BY-SA 4.0', 'Nikolai Bulykin'),
+    ],
 }
 
 

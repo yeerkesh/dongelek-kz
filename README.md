@@ -43,7 +43,7 @@ python -m venv .venv
 
 python -m pip install -r requirements.txt
 python manage.py migrate          # creates the database and 64 car brands
-python manage.py seed_demo        # demo accounts, 20 ads with photos, one conversation (safe to repeat)
+python manage.py seed_demo        # demo accounts, 41 ads with photos (21 photographed in Kazakhstan), one conversation (safe to repeat)
 python manage.py seed_demo --refresh   # also puts the newest photos and descriptions on the demo ads
 python manage.py runserver
 ```

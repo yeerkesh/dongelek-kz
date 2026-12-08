@@ -34,7 +34,7 @@ export class HomeComponent implements OnInit {
   searchQuery = '';
   selectedBody = '';
   sort: 'new' | 'cheap' | 'expensive' = 'new';
-  readonly bodies = ['sedan', 'suv', 'hatchback', 'minivan', 'pickup'];
+  readonly bodies = ['sedan', 'suv', 'hatchback', 'wagon', 'coupe', 'minivan', 'pickup'];
 
   /** the 3D car on the first screen (Mercedes-Benz S-Class W223 Brabus): three paint colours are built into the model file */
   readonly variants = [

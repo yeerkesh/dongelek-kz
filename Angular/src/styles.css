@@ -24,6 +24,7 @@
 
 * { box-sizing: border-box; }
 
+html, body { overflow-x: clip; }   /* the 3D car on the home page may reach past the content column */
 body {
   margin: 0;
   font-family: var(--font);

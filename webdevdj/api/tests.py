@@ -394,13 +394,15 @@ class DemoDataTests(APITestCase):
         cache.clear()
         call_command('seed_demo', verbosity=0)
         call_command('seed_demo', verbosity=0)                                         # second run: no duplicates
-        self.assertEqual((User.objects.count(), Car.objects.count(), Message.objects.count()), (5, 20, 3))
+        self.assertEqual((User.objects.count(), Car.objects.count(), Message.objects.count()), (5, 41, 3))
         self.assertFalse(Car.objects.filter(image_url='').exists())                    # every demo ad has a photo
-        self.assertTrue(all(c.images.exists() for c in Car.objects.all()))             # and a gallery
+        from api.demo_photos import PHOTOS
+        multi = [c for c in Car.objects.all() if c.images.exists()]
+        self.assertEqual(len(multi), sum(1 for v in PHOTOS.values() if len(v) > 1))   # a gallery where there are several photos
         res = APIClient().post('/api/login/', {'username': 'admin', 'password': 'Admin-Demo-2026!'}, format='json')
         self.assertEqual(res.status_code, 200)
         self.assertTrue(User.objects.get(username='admin').is_staff)
-        self.assertEqual(len(APIClient().get('/api/cars-cbv/').json()), 20)
+        self.assertEqual(len(APIClient().get('/api/cars-cbv/').json()), 41)
         self.assertEqual(APIClient().get('/api/search/', {'q': 'camry'}).json()['cars'][0]['title'], 'Toyota Camry 70')
 
     def test_seed_demo_refresh_updates_only_demo_ads(self):
@@ -421,7 +423,7 @@ class DemoDataTests(APITestCase):
         self.assertEqual(camry.images.count(), 1)                                      # old gallery replaced
         self.assertEqual((mine.image_url, mine.description),                           # user ad untouched
                          ('https://example.com/mine.jpg', 'my text'))
-        self.assertEqual(Car.objects.count(), 21)
+        self.assertEqual(Car.objects.count(), 42)
 
 
 # --------------------------------------------------------------- AI assistant

@@ -41,7 +41,7 @@
       <model-viewer #carModel class="car-3d" [attr.src]="modelSrc" [attr.alt]="'home.car3d' | t"
                     camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
                     auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg"
-                    camera-orbit="-35deg 75deg 88%" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 88deg auto"
+                    camera-orbit="-35deg 75deg 100%" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 88deg auto"
                     field-of-view="28deg" shadow-intensity="1.1" shadow-softness="1" exposure="1.05"
                     environment-image="neutral" [attr.variant-name]="variant"
                     (progress)="onCarProgress($event)" (load)="onCarLoaded()">
