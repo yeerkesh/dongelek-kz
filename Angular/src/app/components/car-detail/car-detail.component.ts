@@ -11,13 +11,14 @@ import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PricePipe } from '../../pipes/price.pipe';
 import { Car } from '../../interfaces/car.interface';
+import { IconComponent } from '../icon/icon.component';
 
 interface Spec { label: string; value: string; }
 
 @Component({
   selector: 'app-car-detail',
   standalone: true,
-  imports: [TPipe, PricePipe, FormsModule, RouterLink, DatePipe],
+  imports: [IconComponent, TPipe, PricePipe, FormsModule, RouterLink, DatePipe],
   templateUrl: './car-detail.component.html',
   styleUrl: './car-detail.component.css'
 })

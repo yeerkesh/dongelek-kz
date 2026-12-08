@@ -9,11 +9,12 @@ import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PagerComponent } from './pager.component';
 import { EMAIL_RE, LIMITS, USERNAME_RE } from '../../validation';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [TPipe, FormsModule, DatePipe, PagerComponent],
+  imports: [IconComponent, TPipe, FormsModule, DatePipe, PagerComponent],
   template: `
     <div class="adm-toolbar">
       <input class="grow" type="search" [placeholder]="'home.search' | t"
@@ -23,7 +24,7 @@ import { EMAIL_RE, LIMITS, USERNAME_RE } from '../../validation';
 
     @if (showForm) {
       <div class="adm-form">
-        <h2>👤 {{ 'admin.newUser' | t }}</h2>
+        <h2><app-icon name="user" /> {{ 'admin.newUser' | t }}</h2>
         <div class="row">
           <label>{{ 'auth.username' | t }}
             <input type="text" [(ngModel)]="nUsername" [maxlength]="limits.usernameMax" [class.invalid]="errors['username']" />
@@ -43,7 +44,7 @@ import { EMAIL_RE, LIMITS, USERNAME_RE } from '../../validation';
       </div>
     }
 
-    @if (error) { <div class="adm-error">⚠️ {{ error }}</div> }
+    @if (error) { <div class="adm-error"><app-icon name="alert" /> {{ error }}</div> }
 
     <div class="adm-table-wrap">
       <table class="adm-table">
@@ -73,7 +74,7 @@ import { EMAIL_RE, LIMITS, USERNAME_RE } from '../../validation';
                     {{ (u.is_staff ? 'admin.btn.removeAdmin' : 'admin.btn.makeAdmin') | t }}</button>
                   <button class="icon-btn" (click)="toggle(u, 'is_active')" [disabled]="isMe(u)">
                     {{ (u.is_active ? 'admin.btn.block' : 'admin.btn.unblock') | t }}</button>
-                  <button class="icon-btn danger" (click)="remove(u)" [disabled]="isMe(u)">🗑️</button>
+                  <button class="icon-btn danger" (click)="remove(u)" [disabled]="isMe(u)"><app-icon name="trash" /></button>
                 </div>
               </td>
             </tr>

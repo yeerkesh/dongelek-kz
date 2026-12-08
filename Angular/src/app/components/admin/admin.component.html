@@ -1,10 +1,10 @@
 <div class="adm">
-  <h1>⚙️ {{ 'admin.title' | t }}</h1>
+  <h1><app-icon name="shield" /> {{ 'admin.title' | t }}</h1>
 
   <div class="adm-tabs">
     @for (item of tabs; track item.id) {
       <button type="button" [class.active]="tab === item.id" (click)="setTab(item.id)">
-        {{ item.icon }} {{ item.key | t }}
+        <app-icon [name]="item.icon" /> {{ item.key | t }}
       </button>
     }
   </div>

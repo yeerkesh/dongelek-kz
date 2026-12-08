@@ -6,11 +6,12 @@ import { Subscription, of, switchMap, tap, catchError } from 'rxjs';
 import { SearchResult, SearchService } from '../../services/search.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [TPipe, FormsModule, RouterLink, PricePipe],
+  imports: [IconComponent, TPipe, FormsModule, RouterLink, PricePipe],
   templateUrl: './search.component.html',
   styleUrl: './search.component.css'
 })

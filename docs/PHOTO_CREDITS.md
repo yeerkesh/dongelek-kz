@@ -6,6 +6,17 @@ Photos from commercial ad sites (for example kolesa.kz) are not used: they belon
 
 To put the newest photos and descriptions on demo ads that already exist: `python manage.py seed_demo --refresh` (your own ads are not changed).
 
+## 3D model on the home page
+
+`Angular/src/assets/models/car.glb` is a Mercedes-Benz S-Class W223 Brabus model, used with the permission
+of its author (permission confirmed by the project team). It was converted from the original .blend file
+for the web: materials rebuilt as standard glTF PBR, three paint colours added as glTF variants,
+hidden/inner parts simplified, textures resized to 1024 px WebP, geometry compressed with meshopt
+(gltf-transform), 229 MB .blend → 4.5 MB .glb. Shown with Google model-viewer (Apache 2.0).
+Mercedes-Benz and Brabus are trademarks of their owners; the site is a student project not affiliated with them.
+
+## Photos
+
 | Car | Photo | Author | Licence |
 |---|---|---|---|
 | camry | [2020_Toyota_Camry_S-Edition_front.jpg](https://commons.wikimedia.org/wiki/File:2020_Toyota_Camry_S-Edition_front.jpg) | Throwawayacc222 | CC0 |

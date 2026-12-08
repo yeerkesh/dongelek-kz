@@ -5,11 +5,12 @@ import { AuthService } from '../../services/auth.service';
 import { UnreadService } from '../../services/unread.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TPipe],
+  imports: [IconComponent, RouterLink, RouterLinkActive, TPipe],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css'
 })

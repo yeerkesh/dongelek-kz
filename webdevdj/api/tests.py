@@ -507,6 +507,35 @@ class AssistantTests(APITestCase):
         self.assertEqual(bad.status_code, 200)
         self.assertEqual((bad.json()['filters']['drive'], bad.json()['filters']['brands']), ('', []))
 
+    def test_thanks_and_goodbye_get_a_polite_answer(self):
+        for text in ['ладно спасибо наверное не буду брать давай братишке спасибо за помощь твою на связи',
+                     'thanks, bye', 'рахмет']:
+            data = self.ask(text).json()
+            self.assertEqual((data['kind'], data['cars']), ('chat', []))
+            self.assertNotIn('только по машинам', data['reply'])
+        self.assertIn('не за что', self.ask('спасибо').json()['reply'])
+        self.assertTrue(self.ask('спасибо, а есть седан до 5 млн?').json()['cars'])    # a real wish is still searched
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key'})
+    def test_ai_mode_says_goodbye_without_calling_gemini(self):
+        with mock.patch('urllib.request.urlopen') as urlopen:
+            data = self.ask('спасибо за помощь, пока').json()
+        urlopen.assert_not_called()
+        self.assertIn('не за что', data['reply'])
+
+    def test_salam_gets_walaikum_assalam(self):
+        data = self.ask('саламалейкум').json()
+        self.assertTrue(data['reply'].startswith('Уалейкум ассалам'))
+        self.assertEqual(data['cars'], [])
+        data = self.ask('Саламалейкум давай мне за 60000 тенге мерс эс класс четкий').json()
+        self.assertTrue(data['reply'].startswith('Уалейкум ассалам'))
+
+    def test_brand_is_shown_even_over_budget(self):
+        data = self.ask('мерс за 60000 тенге').json()
+        self.assertTrue(data['cars'])                                   # better than "nothing found"
+        self.assertTrue(all(c['brand_name'].startswith('Mercedes') for c in data['cars']))
+        self.assertIn('price_max', data['relaxed'])
+
     def test_questions_are_limited(self):
         for _ in range(15):
             self.ask('седан')
@@ -541,7 +570,7 @@ class AssistantTests(APITestCase):
                                               'answer': 'Use len(set(nums)) in Python.'})]
         data = self.ask('Дан список чисел nums = [1, 2, 3, 1], верните True...', filters={'drive': 'full'}).json()
         self.assertEqual((data['kind'], data['cars']), ('chat', []))
-        self.assertIn('только с выбором машины', data['reply'])
+        self.assertIn('только по машинам', data['reply'])
         self.assertNotIn('Python', data['reply'])
         self.assertEqual(data['filters']['price_max'], None)               # nothing taken from the numbers
 

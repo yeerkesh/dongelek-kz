@@ -12,11 +12,12 @@ import { DigitsDirective } from '../../directives/digits.directive';
 import { PagerComponent } from './pager.component';
 import { Car, CarBrand } from '../../interfaces/car.interface';
 import { LIMITS, carErrors } from '../../validation';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-admin-cars',
   standalone: true,
-  imports: [TPipe, PricePipe, FormsModule, RouterLink, DigitsDirective, PagerComponent],
+  imports: [IconComponent, TPipe, PricePipe, FormsModule, RouterLink, DigitsDirective, PagerComponent],
   template: `
     <div class="adm-toolbar">
       <input class="grow" type="search" [placeholder]="'home.search' | t"
@@ -30,7 +31,7 @@ import { LIMITS, carErrors } from '../../validation';
     </div>
     <p class="adm-hint">{{ 'admin.carsNote' | t }}</p>
 
-    @if (error) { <div class="adm-error">⚠️ {{ error }}</div> }
+    @if (error) { <div class="adm-error"><app-icon name="alert" /> {{ error }}</div> }
 
     <div class="adm-table-wrap">
       <table class="adm-table">
@@ -46,7 +47,7 @@ import { LIMITS, carErrors } from '../../validation';
           @for (c of items; track c.id) {
             <tr>
               <td class="muted">{{ c.id }}</td>
-              <td><div class="adm-thumb">@if (c.image_url) { <img [src]="c.image_url" alt="" /> } @else { 🚗 }</div></td>
+              <td><div class="adm-thumb">@if (c.image_url) { <img [src]="c.image_url" alt="" /> } @else { <app-icon name="car" /> }</div></td>
               <td><a [routerLink]="['/cars', c.id]">{{ c.title }}</a></td>
               <td>{{ c.brand_name }}</td>
               <td>{{ c.owner_username }}</td>
@@ -56,10 +57,10 @@ import { LIMITS, carErrors } from '../../validation';
                 {{ (c.is_active ? 'common.active' : 'common.inactive') | t }}</span></td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn" (click)="openEdit(c)">✏️ {{ 'common.edit' | t }}</button>
+                  <button class="icon-btn" (click)="openEdit(c)"><app-icon name="pencil" /> {{ 'common.edit' | t }}</button>
                   <button class="icon-btn" (click)="toggleActive(c)">
                     {{ (c.is_active ? 'admin.btn.hide' : 'admin.btn.show') | t }}</button>
-                  <button class="icon-btn danger" (click)="remove(c)">🗑️</button>
+                  <button class="icon-btn danger" (click)="remove(c)"><app-icon name="trash" /></button>
                 </div>
               </td>
             </tr>
@@ -74,7 +75,7 @@ import { LIMITS, carErrors } from '../../validation';
     @if (editing) {
       <div class="modal-back" (click)="closeEdit()">
         <div class="modal" (click)="$event.stopPropagation()">
-          <h2>✏️ {{ 'admin.editCar' | t }} #{{ editing.id }}</h2>
+          <h2><app-icon name="pencil" /> {{ 'admin.editCar' | t }} #{{ editing.id }}</h2>
 
           <label>{{ 'post.titleLabel' | t }}
             <input type="text" [(ngModel)]="eTitle" [maxlength]="limits.titleMax" [class.invalid]="errors['title']" />

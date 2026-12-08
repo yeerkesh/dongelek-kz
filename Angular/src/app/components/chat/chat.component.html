@@ -7,7 +7,7 @@
     <div class="chat-header">
       <div class="thumb">
         @if (thread.car.image_url) { <img [src]="thread.car.image_url" [alt]="thread.car.title" /> }
-        @else { <span>🚗</span> }
+        @else { <span><app-icon name="car" /></span> }
       </div>
       <div class="meta">
         <strong>{{ thread.other_user.username }}</strong>

@@ -1,99 +1,33 @@
 <div class="detail-page">
   @if (isLoading) {
-    <div class="loading">{{ 'common.loading' | t }}</div>
+    <div class="loading"><div class="sk-photo"></div><div class="sk-side"></div></div>
   }
   @if (errorMessage && !car) {
-    <div class="error-banner">{{ errorMessage }}</div>
+    <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div>
   }
 
   @if (car && !isLoading) {
     <nav class="crumbs">
-      <a routerLink="/home">{{ 'detail.home' | t }}</a> /
-      <a routerLink="/home" [queryParams]="{ brand: car.brand }">{{ car.brand_name }}</a> /
+      <a routerLink="/home">{{ 'detail.home' | t }}</a>
+      <app-icon name="right" />
+      <a routerLink="/home" [queryParams]="{ brand: car.brand }">{{ car.brand_name }}</a>
+      <app-icon name="right" />
       <span>{{ car.title }}</span>
     </nav>
 
-    <div class="title-row">
-      <h1>{{ car.title }} {{ car.year }} {{ 'common.yearSuffix' | t }}</h1>
-      <span class="status-badge" [class.inactive]="!car.is_active">
-        {{ (car.is_active ? 'common.active' : 'common.inactive') | t }}
-      </span>
-      @if (isOwner) {
-        <a [routerLink]="['/post-car', car.id]" class="btn-edit">✏️ {{ 'post.edit' | t }}</a>
-        <button (click)="deleteCar()" class="btn-delete">🗑️ {{ 'common.delete' | t }}</button>
-      }
-    </div>
-    <div class="price">{{ car.price | price }} ₸</div>
-
-    @if (errorMessage) { <div class="error-banner">{{ errorMessage }}</div> }
-
     <div class="layout">
-      <aside class="left">
-        <table class="specs">
-          @for (row of specs; track row.label) {
-            <tr><th>{{ row.label }}</th><td>{{ row.value }}</td></tr>
-          }
-        </table>
-
-        <div class="contacts">
-          <div class="contacts-title">{{ 'detail.contacts' | t }}</div>
-          @if (car.owner_username) {
-            <a class="seller" [routerLink]="['/seller', car.owner]">
-              <span class="avatar">{{ car.owner_username.charAt(0).toUpperCase() }}</span>
-              {{ car.owner_username }}
-            </a>
-          }
-
-          @if (car.has_phone) {
-            <div class="phone-row">
-              @if (phone) {
-                <a class="phone" [href]="'tel:' + phone">{{ phone }}</a>
-              } @else {
-                <span class="phone masked">+7 ••• ••• •• ••</span>
-                <button class="link-btn" (click)="showPhone()" [disabled]="phoneLoading">
-                  {{ 'detail.showPhone' | t }}
-                </button>
-              }
-            </div>
-            @if (phoneError) { <div class="small-error">{{ phoneError }}</div> }
-          }
-
-          @if (isOwner) {
-            <p class="own-note">{{ 'detail.yourAd' | t }}</p>
-          } @else if (auth.isLoggedIn()) {
-            <button class="btn-write" (click)="showMessageBox = !showMessageBox">
-              {{ 'detail.writeMessage' | t }}
-            </button>
-            @if (showMessageBox) {
-              <textarea [(ngModel)]="messageText" [placeholder]="'detail.messagePh' | t"
-                        rows="3" maxlength="2000" class="message-input"></textarea>
-              <button (click)="sendMessage()" [disabled]="!messageText.trim() || sendingMessage" class="btn-send">
-                {{ (sendingMessage ? 'common.sending' : 'common.send') | t }}
-              </button>
-            }
-            @if (successMessage) {
-              <div class="success-banner">✅ {{ successMessage }}
-                <a [routerLink]="['/messages', car.id, car.owner]">{{ 'detail.openChat' | t }}</a>
-              </div>
-            }
-          } @else {
-            <p class="login-prompt"><a routerLink="/login">{{ 'detail.loginLink' | t }}</a>{{ 'detail.toWrite' | t }}</p>
-          }
-        </div>
-      </aside>
-
-      <section class="right">
+      <section class="main">
         <div class="gallery">
           <div class="main-photo">
             @if (photos.length > 0) {
               <img [src]="photos[selectedPhoto]" [alt]="car.title" />
               @if (photos.length > 1) {
-                <button class="arrow prev" (click)="step(-1)" aria-label="Previous">‹</button>
-                <button class="arrow next" (click)="step(1)" aria-label="Next">›</button>
+                <button class="arrow prev" (click)="step(-1)" aria-label="Previous"><app-icon name="left" /></button>
+                <button class="arrow next" (click)="step(1)" aria-label="Next"><app-icon name="right" /></button>
                 <span class="counter">{{ selectedPhoto + 1 }} / {{ photos.length }}</span>
               }
             } @else {
-              <div class="no-image">🚗</div>
+              <div class="no-image"><app-icon name="car" [stroke]="1.3" /></div>
             }
           </div>
           @if (photos.length > 1) {
@@ -107,14 +41,89 @@
           }
         </div>
 
+        <h2>{{ 'detail.specs' | t }}</h2>
+        <dl class="specs">
+          @for (row of specs; track row.label) {
+            <div class="spec"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+          }
+        </dl>
+
         <h2>{{ 'detail.sellerComment' | t }}</h2>
         <p class="description">{{ car.description }}</p>
 
         <p class="footnote">
-          {{ 'detail.views' | t: { n: car.views_count ?? 0 } }}
+          <app-icon name="eye" /> {{ 'detail.views' | t: { n: car.views_count ?? 0 } }}
           · {{ 'detail.posted' | t }} {{ car.created_at | date: 'dd.MM.yyyy' }}
         </p>
       </section>
+
+      <aside class="side">
+        <div class="card">
+          <div class="title-row">
+            <span class="status-badge" [class.inactive]="!car.is_active">
+              {{ (car.is_active ? 'common.active' : 'common.inactive') | t }}
+            </span>
+            @if (car.city) { <span class="where"><app-icon name="pin" /> {{ car.city }}</span> }
+          </div>
+          <h1>{{ car.title }} <span class="year">{{ car.year }}</span></h1>
+          <div class="price">{{ car.price | price }} ₸</div>
+
+          @if (isOwner) {
+            <div class="owner-actions">
+              <a [routerLink]="['/post-car', car.id]" class="btn-edit btn"><app-icon name="pencil" /> {{ 'post.edit' | t }}</a>
+              <button (click)="deleteCar()" class="btn-delete"><app-icon name="trash" /> {{ 'common.delete' | t }}</button>
+            </div>
+          }
+          @if (errorMessage) { <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div> }
+
+          <div class="contacts">
+            <div class="contacts-title">{{ 'detail.contacts' | t }}</div>
+            @if (car.owner_username) {
+              <a class="seller" [routerLink]="['/seller', car.owner]">
+                <span class="avatar">{{ car.owner_username.charAt(0).toUpperCase() }}</span>
+                {{ car.owner_username }}
+                <app-icon name="right" class="seller-arrow" />
+              </a>
+            }
+
+            @if (car.has_phone) {
+              <div class="phone-row">
+                @if (phone) {
+                  <a class="phone" [href]="'tel:' + phone">{{ phone }}</a>
+                } @else {
+                  <span class="phone masked">+7 ••• ••• •• ••</span>
+                  <button class="link-btn" (click)="showPhone()" [disabled]="phoneLoading">
+                    {{ 'detail.showPhone' | t }}
+                  </button>
+                }
+              </div>
+              @if (phoneError) { <div class="small-error">{{ phoneError }}</div> }
+            }
+
+            @if (isOwner) {
+              <p class="own-note">{{ 'detail.yourAd' | t }}</p>
+            } @else if (auth.isLoggedIn()) {
+              <button class="btn-write" (click)="showMessageBox = !showMessageBox">
+                <app-icon name="message" /> {{ 'detail.writeMessage' | t }}
+              </button>
+              @if (showMessageBox) {
+                <textarea [(ngModel)]="messageText" [placeholder]="'detail.messagePh' | t"
+                          rows="3" maxlength="2000" class="message-input"></textarea>
+                <button (click)="sendMessage()" [disabled]="!messageText.trim() || sendingMessage" class="btn-send">
+                  {{ (sendingMessage ? 'common.sending' : 'common.send') | t }}
+                </button>
+              }
+              @if (successMessage) {
+                <div class="success-banner"><app-icon name="check" /> {{ successMessage }}
+                  <a [routerLink]="['/messages', car.id, car.owner]">{{ 'detail.openChat' | t }}</a>
+                </div>
+              }
+            } @else {
+              <p class="login-prompt"><a routerLink="/login">{{ 'detail.loginLink' | t }}</a>{{ 'detail.toWrite' | t }}</p>
+            }
+          </div>
+        </div>
+      </aside>
     </div>
   }
 </div>

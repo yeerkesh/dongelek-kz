@@ -1,14 +1,14 @@
 <div class="auth-page">
   <div class="auth-card">
-    <div class="auth-logo">🚗</div>
+    <div class="auth-logo"><app-icon name="car" /></div>
     <h2>{{ 'auth.registerTitle' | t }}</h2>
     <p class="auth-subtitle">{{ 'auth.registerSubtitle' | t }}</p>
 
     @if (errorMessage) {
-      <div class="error-banner">⚠️ {{ errorMessage }}</div>
+      <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div>
     }
     @if (successMessage) {
-      <div class="success-banner">✅ {{ successMessage }}</div>
+      <div class="success-banner"><app-icon name="check" /> {{ successMessage }}</div>
     }
 
     <div class="form-group">

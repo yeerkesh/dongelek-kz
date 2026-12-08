@@ -12,12 +12,12 @@
   } @else if (isLoading) {
     <p class="state">{{ 'common.loading' | t }}</p>
   } @else if (errorMessage) {
-    <div class="error-banner">⚠️ {{ errorMessage }}</div>
+    <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div>
   } @else if (result) {
     <p class="query">{{ 'search.for' | t }}: <strong>«{{ query }}»</strong></p>
 
     @if (total === 0) {
-      <div class="empty">🔎 {{ 'search.none' | t }}</div>
+      <div class="empty"><app-icon name="search" /> {{ 'search.none' | t }}</div>
     }
 
     @if (result.brands.length > 0) {
@@ -43,7 +43,7 @@
               <div class="avatar">{{ s.username.charAt(0).toUpperCase() }}</div>
               <div class="seller-info">
                 <strong>{{ s.username }}</strong>
-                <span>@if (s.city) { 📍 {{ s.city }} · }{{ 'search.adsCount' | t: { n: s.cars_count } }}</span>
+                <span>@if (s.city) { <app-icon name="pin" /> {{ s.city }} · }{{ 'search.adsCount' | t: { n: s.cars_count } }}</span>
               </div>
             </a>
           }
@@ -59,7 +59,7 @@
             <a [routerLink]="['/cars', car.id]" class="car-card">
               <div class="car-image">
                 @if (car.image_url) { <img [src]="car.image_url" [alt]="car.title" /> }
-                @else { <div class="no-image">🚗</div> }
+                @else { <div class="no-image"><app-icon name="car" /></div> }
               </div>
               <div class="car-info">
                 <h3>{{ car.title }}</h3>

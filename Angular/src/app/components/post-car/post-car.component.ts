@@ -9,11 +9,12 @@ import { AuthService } from '../../services/auth.service';
 import { Car, CarBrand } from '../../interfaces/car.interface';
 import { DigitsDirective } from '../../directives/digits.directive';
 import { LIMITS, carErrors } from '../../validation';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-post-car',
   standalone: true,
-  imports: [TPipe, FormsModule, RouterLink, DigitsDirective],
+  imports: [IconComponent, TPipe, FormsModule, RouterLink, DigitsDirective],
   templateUrl: './post-car.component.html',
   styleUrl: './post-car.component.css'
 })

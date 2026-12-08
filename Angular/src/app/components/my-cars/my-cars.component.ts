@@ -6,10 +6,11 @@ import { RouterLink } from '@angular/router';
 import { CarService } from '../../services/car.service';
 import { Car } from '../../interfaces/car.interface';
 import { PricePipe } from '../../pipes/price.pipe';
+import { IconComponent } from '../icon/icon.component';
 @Component({
   selector: 'app-my-cars',
   standalone: true,
-  imports: [TPipe, RouterLink, PricePipe],
+  imports: [IconComponent, TPipe, RouterLink, PricePipe],
   templateUrl: './my-cars.component.html',
   styleUrl: './my-cars.component.css'
 })

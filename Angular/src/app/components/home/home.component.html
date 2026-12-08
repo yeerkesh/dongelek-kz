@@ -1,59 +1,134 @@
 <div class="home-page">
-  <div class="hero">
-    <h1>{{ 'home.title' | t }}</h1>
-    <p>{{ 'home.subtitle' | t }}</p>
-  </div>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow"><app-icon name="pin" /> {{ 'home.eyebrow' | t }}</p>
+      <h1>{{ 'home.title' | t }}</h1>
+      <p class="lead">{{ 'home.subtitle' | t }}</p>
 
-  <div class="filters">
-    <select [(ngModel)]="selectedBrand" (ngModelChange)="applyFilters()" class="filter-input">
-      <option value="">{{ 'home.allBrands' | t }}</option>
-      @for (b of brands; track b.id) {
-        <option [value]="b.id">{{ b.name }}</option>
-      }
-    </select>
-
-    <input type="text" inputmode="numeric" appDigits maxlength="10" [placeholder]="'home.priceFrom' | t" [(ngModel)]="minPrice"
-           (ngModelChange)="applyFilters()" class="filter-input" />
-    <input type="text" inputmode="numeric" appDigits maxlength="10" [placeholder]="'home.priceTo' | t" [(ngModel)]="maxPrice"
-           (ngModelChange)="applyFilters()" class="filter-input" />
-
-    <button (click)="resetFilters()" class="btn-reset">{{ 'home.reset' | t }}</button>
-    <button (click)="loadCars()" class="btn-refresh">{{ 'home.refresh' | t }}</button>
-  </div>
-
-  @if (errorMessage) {
-    <div class="error-banner">⚠️ {{ errorMessage }}</div>
-  }
-
-  @if (isLoading) {
-    <div class="loading">{{ 'home.loading' | t }}</div>
-  } @else {
-    <p class="results-count">{{ 'home.found' | t }}: <strong>{{ filteredCars.length }}</strong> {{ 'home.adsWord' | t }}</p>
-
-    <div class="cars-grid">
-      @if (filteredCars.length === 0) {
-        <div class="empty-state">{{ 'home.empty' | t }}</div>
-      }
-      @for (car of filteredCars; track car.id) {
-        <a [routerLink]="['/cars', car.id]" class="car-card">
-          <div class="car-image">
-            @if (car.image_url) {
-              <img [src]="car.image_url" [alt]="car.title" />
-            } @else {
-              <div class="no-image">🚗</div>
+      <form class="finder" (ngSubmit)="applyFilters(); scrollToResults()">
+        <label class="field brand-field">
+          <span>{{ 'home.brand' | t }}</span>
+          <select name="brand" [(ngModel)]="selectedBrand" (ngModelChange)="applyFilters()">
+            <option value="">{{ 'home.allBrands' | t }}</option>
+            @for (b of brands; track b.id) {
+              <option [value]="b.id">{{ b.name }}</option>
             }
-            @if (!car.is_active) {
-              <span class="car-badge">{{ 'common.inactive' | t }}</span>
-            }
-          </div>
-          <div class="car-info">
-            <h3>{{ car.title }}</h3>
-            <p class="car-meta">{{ getBrandName(car.brand) }} · {{ car.year }} {{ 'common.yearSuffix' | t }}@if (car.city) { · {{ car.city }} }</p>
-            <p class="car-mileage">{{ car.mileage | price }} {{ 'common.km' | t }}</p>
-            <p class="car-price">{{ car.price | price }} ₸</p>
-          </div>
-        </a>
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ 'home.priceFrom' | t }}</span>
+          <input name="min" type="text" inputmode="numeric" appDigits maxlength="10" placeholder="0" [(ngModel)]="minPrice" (ngModelChange)="applyFilters()" />
+        </label>
+        <label class="field">
+          <span>{{ 'home.priceTo' | t }}</span>
+          <input name="max" type="text" inputmode="numeric" appDigits maxlength="10" placeholder="∞" [(ngModel)]="maxPrice" (ngModelChange)="applyFilters()" />
+        </label>
+        <button type="submit" class="btn-show btn">
+          <app-icon name="search" [stroke]="2.4" />
+          {{ 'home.show' | t }} {{ filteredCars.length }}
+        </button>
+      </form>
+
+      <dl class="stats">
+        <div><dt>{{ cars.length }}</dt><dd>{{ 'home.statAds' | t }}</dd></div>
+        <div><dt>{{ cityCount }}</dt><dd>{{ 'home.statCities' | t }}</dd></div>
+        <div><dt>{{ brandCount }}</dt><dd>{{ 'home.statBrands' | t }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-3d">
+      <!-- 3D model Mercedes-Benz S-Class W223 Brabus (used with the author's permission), shown with Google <model-viewer> -->
+      <model-viewer #carModel class="car-3d" [attr.src]="modelSrc" [attr.alt]="'home.car3d' | t"
+                    camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
+                    auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg"
+                    camera-orbit="-35deg 75deg 88%" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 88deg auto"
+                    field-of-view="28deg" shadow-intensity="1.1" shadow-softness="1" exposure="1.05"
+                    environment-image="neutral" [attr.variant-name]="variant"
+                    (progress)="onCarProgress($event)" (load)="onCarLoaded()">
+        <div slot="progress-bar"></div>
+      </model-viewer>
+
+      @if (!carReady) {
+        <div class="loader" aria-live="polite">
+          <app-icon name="car" [stroke]="1.4" />
+          <span>{{ 'home.car3dLoading' | t }} {{ carProgress }}%</span>
+          <div class="bar"><i [style.width.%]="carProgress"></i></div>
+        </div>
+      } @else {
+        <p class="drag-hint"><app-icon name="rotate" /> {{ 'home.car3dDrag' | t }}</p>
+        <div class="swatches" role="group" [attr.aria-label]="'home.car3dColor' | t">
+          @for (v of variants; track v.name) {
+            <button type="button" class="swatch" [class.on]="variant === v.name" [style.--c]="v.color"
+                    (click)="setVariant(v.name)" [title]="v.key | t" [attr.aria-label]="v.key | t"></button>
+          }
+        </div>
       }
     </div>
-  }
+  </section>
+
+  <section class="results" #results>
+    <div class="results-head">
+      <h2>{{ 'home.latest' | t }}</h2>
+      <div class="tools">
+        <div class="chips" role="group">
+          <button type="button" class="chip" [class.on]="selectedBody === ''" (click)="setBody('')">{{ 'home.allBodies' | t }}</button>
+          @for (b of bodies; track b) {
+            <button type="button" class="chip" [class.on]="selectedBody === b" (click)="setBody(b)">{{ 'body.' + b | t }}</button>
+          }
+        </div>
+        <select class="sort" [(ngModel)]="sort" (ngModelChange)="applyFilters()" [attr.aria-label]="'home.sort' | t">
+          <option value="new">{{ 'home.sortNew' | t }}</option>
+          <option value="cheap">{{ 'home.sortCheap' | t }}</option>
+          <option value="expensive">{{ 'home.sortExpensive' | t }}</option>
+        </select>
+        @if (hasFilters) {
+          <button type="button" class="btn-reset" (click)="resetFilters()"><app-icon name="x" /> {{ 'home.reset' | t }}</button>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}
+        <button type="button" class="btn-retry" (click)="loadCars()">{{ 'home.refresh' | t }}</button>
+      </div>
+    }
+
+    @if (isLoading) {
+      <div class="cars-grid">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="skeleton"></div> }
+      </div>
+    } @else {
+      <p class="results-count">{{ 'home.found' | t }}: <strong>{{ filteredCars.length }}</strong> {{ 'home.adsWord' | t }}</p>
+
+      <div class="cars-grid">
+        @if (filteredCars.length === 0) {
+          <div class="empty-state"><app-icon name="search" /> {{ 'home.empty' | t }}</div>
+        }
+        @for (car of filteredCars; track car.id) {
+          <a [routerLink]="['/cars', car.id]" class="car-card">
+            <div class="car-image">
+              @if (car.image_url) {
+                <img [src]="car.image_url" [alt]="car.title" loading="lazy" />
+              } @else {
+                <div class="no-image"><app-icon name="car" [stroke]="1.4" /></div>
+              }
+              @if (!car.is_active) {
+                <span class="car-badge">{{ 'common.inactive' | t }}</span>
+              }
+              @if (car.city) { <span class="city"><app-icon name="pin" /> {{ car.city }}</span> }
+            </div>
+            <div class="car-info">
+              <p class="car-price">{{ car.price | price }} ₸</p>
+              <h3>{{ car.title }}</h3>
+              <ul class="facts">
+                <li><app-icon name="calendar" /> {{ car.year }}</li>
+                <li><app-icon name="gauge" /> {{ car.mileage | price }} {{ 'common.km' | t }}</li>
+                @if (car.fuel_type) { <li><app-icon name="fuel" /> {{ 'fuel.' + car.fuel_type | t }}</li> }
+              </ul>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </section>
 </div>

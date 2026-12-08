@@ -17,7 +17,9 @@
     "@angular/platform-browser": "21.2.26",
     "@angular/platform-browser-dynamic": "21.2.26",
     "@angular/router": "21.2.26",
+    "@google/model-viewer": "^4.4.0",
     "rxjs": "~7.8.0",
+    "three": "^0.183.2",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
@@ -25,6 +27,7 @@
     "@angular-devkit/build-angular": "21.2.30",
     "@angular/cli": "21.2.30",
     "@angular/compiler-cli": "21.2.26",
+    "@types/three": "^0.183.1",
     "typescript": "~5.9.0"
   }
 }

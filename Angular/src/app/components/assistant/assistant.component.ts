@@ -6,6 +6,7 @@ import { AssistantCar, AssistantFilters, AssistantService } from '../../services
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PricePipe } from '../../pipes/price.pipe';
+import { IconComponent } from '../icon/icon.component';
 
 interface ChatItem {
   role: 'user' | 'bot';
@@ -23,7 +24,7 @@ const MAX_LENGTH = 500;
 @Component({
   selector: 'app-assistant',
   standalone: true,
-  imports: [FormsModule, TPipe, PricePipe],
+  imports: [IconComponent, FormsModule, TPipe, PricePipe],
   templateUrl: './assistant.component.html',
   styleUrl: './assistant.component.css'
 })

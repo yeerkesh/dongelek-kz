@@ -5,13 +5,14 @@ import { AdminCarsComponent } from './admin-cars.component';
 import { AdminBrandsComponent } from './admin-brands.component';
 import { AdminUsersComponent } from './admin-users.component';
 import { AdminMessagesComponent } from './admin-messages.component';
+import { IconComponent } from '../icon/icon.component';
 
 type Tab = 'dashboard' | 'cars' | 'brands' | 'users' | 'messages';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [
+  imports: [IconComponent, 
     TPipe, AdminDashboardComponent, AdminCarsComponent,
     AdminBrandsComponent, AdminUsersComponent, AdminMessagesComponent,
   ],
@@ -21,11 +22,11 @@ type Tab = 'dashboard' | 'cars' | 'brands' | 'users' | 'messages';
 })
 export class AdminComponent {
   readonly tabs: { id: Tab; icon: string; key: string }[] = [
-    { id: 'dashboard', icon: '📊', key: 'admin.tab.dashboard' },
-    { id: 'cars', icon: '🚗', key: 'admin.tab.cars' },
-    { id: 'brands', icon: '🏷️', key: 'admin.tab.brands' },
-    { id: 'users', icon: '👥', key: 'admin.tab.users' },
-    { id: 'messages', icon: '💬', key: 'admin.tab.messages' },
+    { id: 'dashboard', icon: 'gauge', key: 'admin.tab.dashboard' },
+    { id: 'cars', icon: 'car', key: 'admin.tab.cars' },
+    { id: 'brands', icon: 'tag', key: 'admin.tab.brands' },
+    { id: 'users', icon: 'users', key: 'admin.tab.users' },
+    { id: 'messages', icon: 'message', key: 'admin.tab.messages' },
   ];
 
   tab: Tab = 'dashboard';

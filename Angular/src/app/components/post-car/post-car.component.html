@@ -1,9 +1,9 @@
 <div class="post-car-page">
   <div class="form-card">
-    <h2>{{ isEditMode ? '✏️' : '🚗' }} {{ (isEditMode ? 'post.edit' : 'post.new') | t }}</h2>
+    <h2><app-icon [name]="isEditMode ? 'pencil' : 'car'" /> {{ (isEditMode ? 'post.edit' : 'post.new') | t }}</h2>
 
-    @if (errorMessage) { <div class="error-banner">⚠️ {{ errorMessage }}</div> }
-    @if (successMessage) { <div class="success-banner">✅ {{ successMessage }}</div> }
+    @if (errorMessage) { <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div> }
+    @if (successMessage) { <div class="success-banner"><app-icon name="check" /> {{ successMessage }}</div> }
 
     <h3 class="section">{{ 'post.sectionMain' | t }}</h3>
 

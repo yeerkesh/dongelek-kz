@@ -6,11 +6,12 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Conversation, MessageService } from '../../services/message.service';
 import { UnreadService } from '../../services/unread.service';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [TPipe, RouterLink, DatePipe],
+  imports: [IconComponent, TPipe, RouterLink, DatePipe],
   templateUrl: './messages.component.html',
   styleUrl: './messages.component.css'
 })

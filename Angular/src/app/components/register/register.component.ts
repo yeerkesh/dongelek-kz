@@ -8,13 +8,14 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
 
 
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [TPipe, FormsModule, RouterLink],
+  imports: [IconComponent, TPipe, FormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })

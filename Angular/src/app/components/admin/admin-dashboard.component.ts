@@ -5,39 +5,40 @@ import { AdminService, AdminStats } from '../../services/admin.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PricePipe } from '../../pipes/price.pipe';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [TPipe, DatePipe, PricePipe, RouterLink],
+  imports: [IconComponent, TPipe, DatePipe, PricePipe, RouterLink],
   template: `
     @if (loading) {
       <div class="loading">{{ 'common.loading' | t }}</div>
     } @else if (error) {
-      <div class="adm-error">⚠️ {{ error }}</div>
+      <div class="adm-error"><app-icon name="alert" /> {{ error }}</div>
     } @else if (stats) {
       <div class="stat-grid">
         <div class="stat-card">
           <div class="num">{{ stats.users | price }}</div>
-          <div class="label">👥 {{ 'admin.stat.users' | t }}</div>
+          <div class="label"><app-icon name="users" /> {{ 'admin.stat.users' | t }}</div>
           <div class="sub">{{ 'admin.stat.admins' | t: { n: stats.admins } }}</div>
         </div>
         <div class="stat-card">
           <div class="num">{{ stats.cars | price }}</div>
-          <div class="label">🚗 {{ 'admin.stat.cars' | t }}</div>
+          <div class="label"><app-icon name="car" /> {{ 'admin.stat.cars' | t }}</div>
           <div class="sub">{{ 'admin.stat.activeCars' | t: { n: stats.active_cars } }}</div>
         </div>
         <div class="stat-card">
           <div class="num">{{ stats.brands | price }}</div>
-          <div class="label">🏷️ {{ 'admin.stat.brands' | t }}</div>
+          <div class="label"><app-icon name="tag" /> {{ 'admin.stat.brands' | t }}</div>
         </div>
         <div class="stat-card">
           <div class="num">{{ stats.messages | price }}</div>
-          <div class="label">💬 {{ 'admin.stat.messages' | t }}</div>
+          <div class="label"><app-icon name="message" /> {{ 'admin.stat.messages' | t }}</div>
         </div>
         <div class="stat-card">
           <div class="num">{{ stats.total_views | price }}</div>
-          <div class="label">👁 {{ 'admin.stat.views' | t }}</div>
+          <div class="label"><app-icon name="eye" /> {{ 'admin.stat.views' | t }}</div>
         </div>
       </div>
 

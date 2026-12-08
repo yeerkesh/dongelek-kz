@@ -21,7 +21,7 @@
       @if (items.length) {
         <button class="ghost" type="button" (click)="newSearch()">{{ 'assistant.newSearch' | t }}</button>
       }
-      <button class="close" type="button" (click)="toggle()" [attr.aria-label]="'assistant.close' | t">✕</button>
+      <button class="close" type="button" (click)="toggle()" [attr.aria-label]="'assistant.close' | t"><app-icon name="x" /></button>
     </header>
 
     <div class="scroller" #scroller>

@@ -9,11 +9,12 @@ import { DatePipe } from '@angular/common';
 import { MessageService, Thread } from '../../services/message.service';
 import { UnreadService } from '../../services/unread.service';
 import { AuthService } from '../../services/auth.service';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [TPipe, FormsModule, RouterLink, DatePipe],
+  imports: [IconComponent, TPipe, FormsModule, RouterLink, DatePipe],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css'
 })

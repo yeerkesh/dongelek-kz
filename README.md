@@ -99,11 +99,23 @@ gearbox, drive, fuel and city in RU / EN / KZ). For the **AI mode**:
 Optional: `GEMINI_MODEL=gemini-3.5-flash-lite` (the default) can be changed to another model from AI Studio.
 If Gemini does not answer (no internet, limit reached), the assistant switches to the basic mode by itself.
 
+## Design
+
+- All colours, radii and shadows are CSS variables in `Angular/src/styles.css` (one place to change the look).
+  Palette: warm off-white background `#f8f5ef`, dark warm ink `#1f1b18`, one tomato-red accent `#b8381f` for prices and main buttons.
+- Font: Archivo (Google Fonts), a broad, firm face that suits cars.
+- Icons: line icons from Lucide (ISC licence) in `components/icon/icon.component.ts`, used as `<app-icon name="search" />`. No emoji in the interface.
+- Home page: a big search block (brand, price from/to), live numbers (ads, cities, brands), body-type chips and sorting.
+- A 3D car on the home page (Mercedes-Benz S-Class W223 Brabus, Google model-viewer + three.js, loaded only on that page): drag to spin it, three paint colours. The model is compressed to 4.5 MB and saved in the browser (Cache Storage) after the first visit, so later visits load it without the network. See docs/PHOTO_CREDITS.md.
+- Car cards: big photo, price first, year / mileage / fuel as small facts, city on the photo; cards lift on hover.
+- Car page: photos on the left, a sticky card with the price and the seller on the right; on a phone the card goes under the photos.
+- Works from 390px (phone) to wide screens; animations are turned off when the system asks for reduced motion.
+
 ## 4. Tests
 
 ```powershell
 cd dongelek-kz\webdevdj
-python manage.py test        # 52 tests, about 2 seconds, a temporary database is used
+python manage.py test        # 56 tests, about 2 seconds, a temporary database is used
 python security_check.py     # 35 attacks on our own API (guessing passwords, forged tokens, ...)
 ```
 
@@ -191,7 +203,7 @@ dongelek-kz/
 │   │   ├── serializers.py       # data format and checks
 │   │   ├── validators.py        # limits of all fields
 │   │   ├── throttles.py         # request limits
-│   │   ├── tests.py             # 52 automatic tests
+│   │   ├── tests.py             # 56 automatic tests
 │   │   ├── migrations/          # includes the list of 64 brands
 │   │   └── management/commands/seed_demo.py
 │   ├── security_check.py        # 35 attacks on our API

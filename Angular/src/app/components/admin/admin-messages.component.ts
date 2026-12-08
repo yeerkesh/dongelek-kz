@@ -7,18 +7,19 @@ import { AdminMessage, AdminService } from '../../services/admin.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PagerComponent } from './pager.component';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-admin-messages',
   standalone: true,
-  imports: [TPipe, DatePipe, RouterLink, PagerComponent],
+  imports: [IconComponent, TPipe, DatePipe, RouterLink, PagerComponent],
   template: `
     <div class="adm-toolbar">
       <input class="grow" type="search" [placeholder]="'home.search' | t"
              (input)="onSearch($any($event.target).value)" />
     </div>
 
-    @if (error) { <div class="adm-error">⚠️ {{ error }}</div> }
+    @if (error) { <div class="adm-error"><app-icon name="alert" /> {{ error }}</div> }
 
     <div class="adm-table-wrap">
       <table class="adm-table">
@@ -38,7 +39,7 @@ import { PagerComponent } from './pager.component';
               <td>{{ m.receiver_username }}</td>
               <td><a [routerLink]="['/cars', m.car]">{{ m.car_title }}</a></td>
               <td class="cell-text" [title]="m.text">{{ m.text }}</td>
-              <td><button class="icon-btn danger" (click)="remove(m)">🗑️</button></td>
+              <td><button class="icon-btn danger" (click)="remove(m)"><app-icon name="trash" /></button></td>
             </tr>
           }
         </tbody>

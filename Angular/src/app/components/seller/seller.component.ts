@@ -5,11 +5,12 @@ import { PricePipe } from '../../pipes/price.pipe';
 import { SearchService, SellerPage } from '../../services/search.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-seller',
   standalone: true,
-  imports: [TPipe, RouterLink, DatePipe, PricePipe],
+  imports: [IconComponent, TPipe, RouterLink, DatePipe, PricePipe],
   templateUrl: './seller.component.html',
   styleUrl: './seller.component.css'
 })

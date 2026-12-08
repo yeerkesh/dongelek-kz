@@ -1,31 +1,34 @@
 <nav class="navbar">
-  <a routerLink="/home" class="brand">Дөңгелек.kz</a>
+  <a routerLink="/home" class="brand" aria-label="Дөңгелек.kz">
+    <span class="mark" aria-hidden="true"><app-icon name="car" [stroke]="2.2" /></span><span>Дөңгелек<span class="tld">.kz</span></span>
+  </a>
 
   <div class="search">
+    <app-icon name="search" class="search-icon" />
     <input #q type="search" [placeholder]="'search.placeholder' | t" (keyup.enter)="search(q.value)" />
-    <button type="button" (click)="search(q.value)" aria-label="Search">🔍</button>
+    <button type="button" (click)="search(q.value)" aria-label="Search"><app-icon name="arrow" /></button>
   </div>
 
   <div class="nav-links">
-    <a routerLink="/home" routerLinkActive="active">{{ 'nav.ads' | t }}</a>
+    <a routerLink="/home" routerLinkActive="active" class="link">{{ 'nav.ads' | t }}</a>
 
     @if (auth.isLoggedIn()) {
-      <a routerLink="/my-cars" routerLinkActive="active">{{ 'nav.myCars' | t }}</a>
-      <a routerLink="/messages" routerLinkActive="active" class="msg-link">
+      <a routerLink="/my-cars" routerLinkActive="active" class="link">{{ 'nav.myCars' | t }}</a>
+      <a routerLink="/messages" routerLinkActive="active" class="link msg-link">
         {{ 'nav.messages' | t }}
         @if (unread.count() > 0) {
           <span class="badge">{{ unread.count() > 99 ? '99+' : unread.count() }}</span>
         }
       </a>
       @if (auth.isStaff()) {
-        <a routerLink="/admin-panel" routerLinkActive="active" class="admin-link">⚙️ {{ 'nav.admin' | t }}</a>
+        <a routerLink="/admin-panel" routerLinkActive="active" class="link admin-link"><app-icon name="shield" /> {{ 'nav.admin' | t }}</a>
       }
-      <a routerLink="/post-car" class="btn-post">{{ 'nav.post' | t }}</a>
-      <a routerLink="/profile" routerLinkActive="active" class="username">👤 {{ auth.getUsername() }}</a>
-      <button (click)="logout()" class="btn-logout">{{ 'nav.logout' | t }}</button>
+      <a routerLink="/post-car" class="btn-post btn">{{ 'nav.post' | t }}</a>
+      <a routerLink="/profile" routerLinkActive="active" class="username"><app-icon name="user" /> {{ auth.getUsername() }}</a>
+      <button (click)="logout()" class="btn-logout" [attr.aria-label]="'nav.logout' | t" [title]="'nav.logout' | t"><app-icon name="logout" /></button>
     } @else {
-      <a routerLink="/login" routerLinkActive="active">{{ 'nav.login' | t }}</a>
-      <a routerLink="/register" class="btn-post">{{ 'nav.register' | t }}</a>
+      <a routerLink="/login" routerLinkActive="active" class="link">{{ 'nav.login' | t }}</a>
+      <a routerLink="/register" class="btn-post btn">{{ 'nav.register' | t }}</a>
     }
 
     <div class="lang" role="group" aria-label="Language">

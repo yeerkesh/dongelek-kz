@@ -9,7 +9,7 @@
       <div class="info">
         <h1>{{ seller.username }}</h1>
         <p class="muted">
-          @if (seller.city) { 📍 {{ seller.city }} · }{{ 'profile.since' | t }} {{ seller.date_joined | date: 'dd.MM.yyyy' }}
+          @if (seller.city) { <app-icon name="pin" /> {{ seller.city }} · }{{ 'profile.since' | t }} {{ seller.date_joined | date: 'dd.MM.yyyy' }}
         </p>
       </div>
       <div class="stat"><strong>{{ seller.cars.length }}</strong><span>{{ 'search.cars' | t }}</span></div>
@@ -24,7 +24,7 @@
           <a [routerLink]="['/cars', car.id]" class="car-card">
             <div class="car-image">
               @if (car.image_url) { <img [src]="car.image_url" [alt]="car.title" /> }
-              @else { <div class="no-image">🚗</div> }
+              @else { <div class="no-image"><app-icon name="car" /></div> }
             </div>
             <div class="car-info">
               <h3>{{ car.title }}</h3>

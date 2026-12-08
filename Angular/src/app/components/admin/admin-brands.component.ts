@@ -6,14 +6,15 @@ import { AdminBrand, AdminService, adminError } from '../../services/admin.servi
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
 import { PagerComponent } from './pager.component';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-admin-brands',
   standalone: true,
-  imports: [TPipe, FormsModule, PagerComponent],
+  imports: [IconComponent, TPipe, FormsModule, PagerComponent],
   template: `
     <div class="adm-form">
-      <h2>🏷️ {{ 'admin.newBrand' | t }}</h2>
+      <h2><app-icon name="tag" /> {{ 'admin.newBrand' | t }}</h2>
       <div class="row">
         <label>{{ 'admin.brandName' | t }}
           <input type="text" maxlength="100" [(ngModel)]="newName" (keyup.enter)="add()" />
@@ -27,7 +28,7 @@ import { PagerComponent } from './pager.component';
              (input)="onSearch($any($event.target).value)" />
     </div>
 
-    @if (error) { <div class="adm-error">⚠️ {{ error }}</div> }
+    @if (error) { <div class="adm-error"><app-icon name="alert" /> {{ error }}</div> }
 
     <div class="adm-table-wrap">
       <table class="adm-table">
@@ -47,11 +48,11 @@ import { PagerComponent } from './pager.component';
               <td>
                 <div class="row-actions">
                   @if (editId === b.id) {
-                    <button class="icon-btn" (click)="saveEdit(b)" [disabled]="!editName.trim()">💾 {{ 'common.save' | t }}</button>
+                    <button class="icon-btn" (click)="saveEdit(b)" [disabled]="!editName.trim()"><app-icon name="save" /> {{ 'common.save' | t }}</button>
                     <button class="icon-btn" (click)="editId = null">{{ 'common.cancel' | t }}</button>
                   } @else {
-                    <button class="icon-btn" (click)="startEdit(b)">✏️ {{ 'common.edit' | t }}</button>
-                    <button class="icon-btn danger" (click)="remove(b)">🗑️</button>
+                    <button class="icon-btn" (click)="startEdit(b)"><app-icon name="pencil" /> {{ 'common.edit' | t }}</button>
+                    <button class="icon-btn danger" (click)="remove(b)"><app-icon name="trash" /></button>
                   }
                 </div>
               </td>

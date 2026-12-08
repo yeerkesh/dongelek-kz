@@ -1,17 +1,17 @@
 <div class="my-cars-page">
   <div class="page-header">
-    <h2>🚗 {{ 'myCars.title' | t }}</h2>
+    <h2><app-icon name="car" /> {{ 'myCars.title' | t }}</h2>
     <a routerLink="/post-car" class="btn-add">{{ 'myCars.new' | t }}</a>
   </div>
 
-  @if (errorMessage) { <div class="error-banner">⚠️ {{ errorMessage }}</div> }
-  @if (successMessage) { <div class="success-banner">✅ {{ successMessage }}</div> }
+  @if (errorMessage) { <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div> }
+  @if (successMessage) { <div class="success-banner"><app-icon name="check" /> {{ successMessage }}</div> }
 
   @if (isLoading) {
     <div class="loading">{{ 'common.loading' | t }}</div>
   } @else if (cars.length === 0) {
     <div class="empty-state">
-      <p>😕 {{ 'myCars.empty' | t }}</p>
+      <p><app-icon name="frown" /> {{ 'myCars.empty' | t }}</p>
       <a routerLink="/post-car" class="btn-add">{{ 'myCars.first' | t }}</a>
     </div>
   } @else {
@@ -22,14 +22,14 @@
             @if (car.image_url) {
               <img [src]="car.image_url" [alt]="car.title" />
             } @else {
-              <div class="no-img-icon">🚗</div>
+              <div class="no-img-icon"><app-icon name="car" /></div>
             }
           </div>
           <div class="car-info">
             <a [routerLink]="['/cars', car.id]" class="car-title">{{ car.title }}</a>
             <p class="car-meta">{{ car.year }} {{ 'common.yearSuffix' | t }} · {{ car.mileage | price }} {{ 'common.km' | t }}</p>
             <span class="status-chip" [class.inactive]="!car.is_active">
-              {{ car.is_active ? '✅' : '⏸' }} {{ (car.is_active ? 'common.active' : 'common.inactive') | t }}
+              <app-icon [name]="car.is_active ? 'check' : 'pause'" /> {{ (car.is_active ? 'common.active' : 'common.inactive') | t }}
             </span>
           </div>
           <div class="car-price">{{ car.price | price }} ₸</div>
