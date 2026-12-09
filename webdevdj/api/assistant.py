@@ -464,6 +464,24 @@ def has_conditions(filters):
 # --------------------------------------------------------------------------
 # 3. Search in the database
 # --------------------------------------------------------------------------
+# city names are stored in English ("Almaty"); the reasons are written in the user's language
+CITY_NAMES = {
+    'almaty': ('Алматы', 'Алматы'), 'astana': ('Астана', 'Астана'), 'shymkent': ('Шымкент', 'Шымкент'),
+    'karaganda': ('Караганда', 'Қарағанды'), 'aktobe': ('Актобе', 'Ақтөбе'), 'atyrau': ('Атырау', 'Атырау'),
+    'pavlodar': ('Павлодар', 'Павлодар'), 'ust-kamenogorsk': ('Усть-Каменогорск', 'Өскемен'),
+    'taraz': ('Тараз', 'Тараз'), 'kostanay': ('Костанай', 'Қостанай'), 'semey': ('Семей', 'Семей'),
+    'aktau': ('Актау', 'Ақтау'), 'kyzylorda': ('Кызылорда', 'Қызылорда'), 'oral': ('Уральск', 'Орал'),
+    'petropavl': ('Петропавловск', 'Петропавл'), 'turkestan': ('Туркестан', 'Түркістан'),
+}
+
+
+def city_name(city, lang):
+    known = CITY_NAMES.get((city or '').strip().lower())
+    if not known or lang == 'en':
+        return city
+    return known[1] if lang == 'kk' else known[0]
+
+
 def _city_ok(car_city, cities):
     text = _fold(car_city)
     return any(_has_word(text, CITIES[c]) for c in cities)
@@ -618,7 +636,7 @@ def basic_reason(car, f, lang):
     if 'family' in f['preferences'] and car.body_type in ('suv', 'minivan', 'wagon'):
         parts.append(t['r_family'])
     if f['cities'] and car.city:
-        parts.append(t['r_city'].format(c=car.city))
+        parts.append(t['r_city'].format(c=city_name(car.city, lang)))
     if not parts:
         parts.append(t['r_price'].format(p=_money(car.price)))
     text = ', '.join(parts[:5])

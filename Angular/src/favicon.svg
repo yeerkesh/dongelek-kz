@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Dongelek mark: a low, long car with the tenge sign on its door -->
+  <rect width="64" height="64" rx="15" fill="#0a74b5"/>
+  <path d="M6 39.5 C6 35.5 8.5 33.6 12.5 32.8 L20.5 25.2 C22.6 23.2 25.2 22.2 28.2 22.2 H38.5 C41.6 22.2 44.2 23.4 46.2 25.6 L51.2 31.6 C55.6 32.4 58 34.4 58 38.2 V41.5 C58 43.2 56.7 44.5 55 44.5 H9 C7.3 44.5 6 43.2 6 41.5 Z" fill="#ffffff"/>
+  <path d="M24 27.2 C25.2 26.1 26.6 25.6 28.3 25.6 H32.2 V32.2 H18.4 Z M35.2 25.6 H38.6 C40.4 25.6 41.9 26.3 43 27.6 L46.5 32.2 H35.2 Z" fill="#0f1f3a"/>
+  <text x="33.5" y="41.6" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="8.5" fill="#0f1f3a">₸</text>
+  <circle cx="18" cy="44.5" r="7.2" fill="#0f1f3a"/><circle cx="18" cy="44.5" r="3.2" fill="#eef2f6"/>
+  <circle cx="46" cy="44.5" r="7.2" fill="#0f1f3a"/><circle cx="46" cy="44.5" r="3.2" fill="#eef2f6"/>
+</svg>

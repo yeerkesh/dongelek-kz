@@ -58,7 +58,7 @@
                     <strong>{{ car.title }}</strong>
                     <span class="price">{{ car.price | price }} ₸</span>
                   </div>
-                  <span class="meta">{{ car.year }} · {{ car.mileage | price }} {{ 'common.km' | t }}@if (car.city) { · {{ car.city }} }</span>
+                  <span class="meta">{{ car.year }} · {{ car.mileage | price }} {{ 'common.km' | t }}@if (car.city) { · {{ car.city | city }} }</span>
                   @if (car.reason) { <span class="reason">{{ car.reason }}</span> }
                 </div>
               </button>
@@ -71,7 +71,13 @@
       }
 
       @if (busy) {
-        <div class="msg bot typing"><span></span><span></span><span></span> {{ 'assistant.thinking' | t }}</div>
+        <div class="msg bot typing" aria-live="polite"><span></span><span></span><span></span>
+          @switch (thinkingStep) {
+            @case (0) { <em class="step-text">{{ 'assistant.step1' | t }}</em> }
+            @case (1) { <em class="step-text">{{ 'assistant.step2' | t }}</em> }
+            @default { <em class="step-text">{{ 'assistant.step3' | t }}</em> }
+          }
+        </div>
       }
     </div>
 

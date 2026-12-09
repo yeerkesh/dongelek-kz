@@ -9,6 +9,7 @@ import { CarService } from '../../services/car.service';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { CityPipe, cityName } from '../../pipes/city.pipe';
 import { PricePipe } from '../../pipes/price.pipe';
 import { Car } from '../../interfaces/car.interface';
 import { IconComponent } from '../icon/icon.component';
@@ -18,7 +19,7 @@ interface Spec { label: string; value: string; }
 @Component({
   selector: 'app-car-detail',
   standalone: true,
-  imports: [IconComponent, TPipe, PricePipe, FormsModule, RouterLink, DatePipe],
+  imports: [CityPipe, IconComponent, TPipe, PricePipe, FormsModule, RouterLink, DatePipe],
   templateUrl: './car-detail.component.html',
   styleUrl: './car-detail.component.css'
 })
@@ -31,6 +32,9 @@ export class CarDetailComponent implements OnInit {
   successMessage = '';
 
   selectedPhoto = 0;
+  /** id and photo of the card that was clicked: shown at once while the ad loads */
+  carId = 0;
+  previewPhoto = '';
 
   phone = '';
   phoneLoading = false;
@@ -56,6 +60,8 @@ export class CarDetailComponent implements OnInit {
     this.route.paramMap.pipe(
       switchMap(params => {
         this.resetState();
+        this.carId = Number(params.get('id'));
+        this.previewPhoto = (history.state && history.state.photo) || '';
         // an error must not stop listening, otherwise the next car would not open
         return this.carService.getCar(Number(params.get('id'))).pipe(catchError(() => of(null)));
       }),
@@ -103,7 +109,7 @@ export class CarDetailComponent implements OnInit {
     const t = (key: string) => this.i18n.t(key);
     const rows: Spec[] = [];
 
-    if (c.city) rows.push({ label: t('detail.city'), value: c.city });
+    if (c.city) rows.push({ label: t('detail.city'), value: cityName(c.city, this.i18n.lang()) });
     if (c.body_type) rows.push({ label: t('detail.body'), value: t('body.' + c.body_type) });
     if (c.engine_volume) {
       const fuel = c.fuel_type ? ` (${t('fuel.' + c.fuel_type)})` : '';

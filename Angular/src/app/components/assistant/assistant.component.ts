@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AssistantCar, AssistantFilters, AssistantService } from '../../services/assistant.service';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { CityPipe } from '../../pipes/city.pipe';
 import { PricePipe } from '../../pipes/price.pipe';
 import { IconComponent } from '../icon/icon.component';
 
@@ -24,7 +25,7 @@ const MAX_LENGTH = 500;
 @Component({
   selector: 'app-assistant',
   standalone: true,
-  imports: [IconComponent, FormsModule, TPipe, PricePipe],
+  imports: [CityPipe, IconComponent, FormsModule, TPipe, PricePipe],
   templateUrl: './assistant.component.html',
   styleUrl: './assistant.component.css'
 })
@@ -41,6 +42,9 @@ export class AssistantComponent implements OnInit {
   aiEnabled: boolean | null = null;
   input = '';
   busy = false;
+  /** while waiting for the answer the panel says what it is doing right now (feels faster than one static line) */
+  thinkingStep = 0;
+  private thinkingTimer?: ReturnType<typeof setInterval>;
   items: ChatItem[] = [];
   filters: AssistantFilters | null = null;
   readonly maxLength = MAX_LENGTH;
@@ -98,11 +102,13 @@ export class AssistantComponent implements OnInit {
     this.items.push({ role: 'user', text });
     this.input = '';
     this.busy = true;
+    this.startThinking();
     this.scrollDown();
 
     this.api.ask(text, this.i18n.lang(), this.filters, history).subscribe({
       next: answer => {
         this.busy = false;
+        this.stopThinking();
         this.aiEnabled = answer.mode === 'ai';
         this.filters = answer.filters;
         this.items.push({
@@ -118,6 +124,7 @@ export class AssistantComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.busy = false;
+        this.stopThinking();
         const key = err.status === 429 ? 'assistant.tooMany' : 'assistant.error';
         this.items.push({ role: 'bot', text: this.i18n.t(key), error: true });
         this.cdr.detectChanges();
@@ -125,6 +132,16 @@ export class AssistantComponent implements OnInit {
       }
     });
   }
+
+  private startThinking(): void {
+    this.thinkingStep = 0;
+    clearInterval(this.thinkingTimer);
+    this.thinkingTimer = setInterval(() => {
+      if (this.thinkingStep < 2) { this.thinkingStep++; this.cdr.detectChanges(); }
+    }, 1100);
+  }
+
+  private stopThinking(): void { clearInterval(this.thinkingTimer); }
 
   openCar(car: AssistantCar): void {
     this.router.navigate(['/cars', car.id]);

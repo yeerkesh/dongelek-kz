@@ -1,21 +1,21 @@
 .navbar {
   display: flex; align-items: center; gap: 20px;
   padding: 0 28px; height: 68px;
-  background: rgba(248, 245, 239, 0.88);
+  background: rgba(238, 242, 246, 0.86);
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 100;
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 750; font-stretch: 112%; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.12rem; font-weight: 650; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .brand .tld { color: var(--accent); }
-.mark { width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; transition: transform 0.2s; }
-.brand:hover .mark { transform: rotate(-6deg); }
+.mark { width: 34px; height: 34px; display: block; border-radius: 9px; transition: transform 0.25s cubic-bezier(.3,1.6,.5,1); }
+.brand:hover .mark { transform: translateX(2px); }   /* the little car drives a bit */
 
 .search { flex: 1; max-width: 420px; position: relative; display: flex; align-items: center; }
 .search-icon { position: absolute; left: 14px; color: var(--muted); pointer-events: none; }
 .search input { width: 100%; height: 42px; padding: 0 46px 0 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 0.92rem; transition: border-color 0.15s, box-shadow 0.15s; }
 .search input::placeholder { color: var(--muted); }
-.search input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31, 27, 24, 0.06); }
+.search input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(15, 31, 58, 0.06); }
 .search button { position: absolute; right: 5px; width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .search button:hover { background: var(--accent); }
 
@@ -40,7 +40,7 @@
 .lang { display: flex; margin-left: 8px; padding: 3px; background: var(--surface); border-radius: 999px; }
 .lang button { background: none; border: none; color: var(--ink-2); padding: 5px 9px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border-radius: 999px; }
 .lang button:hover { color: var(--ink); }
-.lang button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(31, 27, 24, 0.12); }
+.lang button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 31, 58, 0.12); }
 
 @media (max-width: 1100px) { .search { display: none; } }
 @media (max-width: 760px) {

@@ -1,12 +1,14 @@
 import { inject } from '@angular/core';
 import { I18nService } from '../../services/i18n.service';
 import { TPipe } from '../../pipes/t.pipe';
+import { CityPipe } from '../../pipes/city.pipe';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CarService } from '../../services/car.service';
 import { Car, CarBrand } from '../../interfaces/car.interface';
 import { PricePipe } from '../../pipes/price.pipe';
 import { DigitsDirective } from '../../directives/digits.directive';
+import { CountUpDirective } from '../../directives/count-up.directive';
 import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
 import { cachedModelUrl } from '../../services/model-cache';
@@ -16,7 +18,7 @@ const MODEL_URL = 'assets/models/car.glb';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [IconComponent, TPipe, FormsModule, RouterLink, PricePipe, DigitsDirective],
+  imports: [CityPipe, IconComponent, TPipe, FormsModule, RouterLink, PricePipe, DigitsDirective, CountUpDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],   // <model-viewer> is a web component, not an Angular one
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'

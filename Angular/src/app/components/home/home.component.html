@@ -1,7 +1,6 @@
 <div class="home-page">
   <section class="hero">
     <div class="hero-text">
-      <p class="eyebrow"><app-icon name="pin" /> {{ 'home.eyebrow' | t }}</p>
       <h1>{{ 'home.title' | t }}</h1>
       <p class="lead">{{ 'home.subtitle' | t }}</p>
 
@@ -25,14 +24,14 @@
         </label>
         <button type="submit" class="btn-show btn">
           <app-icon name="search" [stroke]="2.4" />
-          {{ 'home.show' | t }} {{ filteredCars.length }}
+          {{ 'home.show' | t }} <span class="num" [appCountUp]="filteredCars.length" [countUpMs]="350"></span>
         </button>
       </form>
 
       <dl class="stats">
-        <div><dt>{{ cars.length }}</dt><dd>{{ 'home.statAds' | t }}</dd></div>
-        <div><dt>{{ cityCount }}</dt><dd>{{ 'home.statCities' | t }}</dd></div>
-        <div><dt>{{ brandCount }}</dt><dd>{{ 'home.statBrands' | t }}</dd></div>
+        <div><dt [appCountUp]="cars.length"></dt><dd>{{ 'home.statAds' | t }}</dd></div>
+        <div><dt [appCountUp]="cityCount"></dt><dd>{{ 'home.statCities' | t }}</dd></div>
+        <div><dt [appCountUp]="brandCount"></dt><dd>{{ 'home.statBrands' | t }}</dd></div>
       </dl>
     </div>
 
@@ -105,17 +104,17 @@
           <div class="empty-state"><app-icon name="search" /> {{ 'home.empty' | t }}</div>
         }
         @for (car of filteredCars; track car.id) {
-          <a [routerLink]="['/cars', car.id]" class="car-card">
+          <a [routerLink]="['/cars', car.id]" [state]="{ photo: car.image_url }" class="car-card">
             <div class="car-image">
               @if (car.image_url) {
-                <img [src]="car.image_url" [alt]="car.title" loading="lazy" />
+                <img [src]="car.image_url" [alt]="car.title" loading="lazy" [style.view-transition-name]="'car-photo-' + car.id" />
               } @else {
                 <div class="no-image"><app-icon name="car" [stroke]="1.4" /></div>
               }
               @if (!car.is_active) {
                 <span class="car-badge">{{ 'common.inactive' | t }}</span>
               }
-              @if (car.city) { <span class="city"><app-icon name="pin" /> {{ car.city }}</span> }
+              @if (car.city) { <span class="city"><app-icon name="pin" /> {{ car.city | city }}</span> }
             </div>
             <div class="car-info">
               <p class="car-price">{{ car.price | price }} ₸</p>

@@ -9,7 +9,7 @@
       <div class="info">
         <h1>{{ seller.username }}</h1>
         <p class="muted">
-          @if (seller.city) { <app-icon name="pin" /> {{ seller.city }} · }{{ 'profile.since' | t }} {{ seller.date_joined | date: 'dd.MM.yyyy' }}
+          @if (seller.city) { <app-icon name="pin" /> {{ seller.city | city }} · }{{ 'profile.since' | t }} {{ seller.date_joined | date: 'dd.MM.yyyy' }}
         </p>
       </div>
       <div class="stat"><strong>{{ seller.cars.length }}</strong><span>{{ 'search.cars' | t }}</span></div>

@@ -1,6 +1,11 @@
 <div class="detail-page">
   @if (isLoading) {
-    <div class="loading"><div class="sk-photo"></div><div class="sk-side"></div></div>
+    <div class="loading">
+      <div class="sk-photo">
+        @if (previewPhoto) { <img [src]="previewPhoto" alt="" [style.view-transition-name]="'car-photo-' + carId" /> }
+      </div>
+      <div class="sk-side"></div>
+    </div>
   }
   @if (errorMessage && !car) {
     <div class="error-banner"><app-icon name="alert" /> {{ errorMessage }}</div>
@@ -20,7 +25,7 @@
         <div class="gallery">
           <div class="main-photo">
             @if (photos.length > 0) {
-              <img [src]="photos[selectedPhoto]" [alt]="car.title" />
+              <img [src]="photos[selectedPhoto]" [alt]="car.title" [style.view-transition-name]="selectedPhoto === 0 ? 'car-photo-' + car.id : null" />
               @if (photos.length > 1) {
                 <button class="arrow prev" (click)="step(-1)" aria-label="Previous"><app-icon name="left" /></button>
                 <button class="arrow next" (click)="step(1)" aria-label="Next"><app-icon name="right" /></button>
@@ -63,7 +68,7 @@
             <span class="status-badge" [class.inactive]="!car.is_active">
               {{ (car.is_active ? 'common.active' : 'common.inactive') | t }}
             </span>
-            @if (car.city) { <span class="where"><app-icon name="pin" /> {{ car.city }}</span> }
+            @if (car.city) { <span class="where"><app-icon name="pin" /> {{ car.city | city }}</span> }
           </div>
           <h1>{{ car.title }} <span class="year">{{ car.year }}</span></h1>
           <div class="price">{{ car.price | price }} ₸</div>

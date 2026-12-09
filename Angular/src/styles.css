@@ -1,25 +1,31 @@
 /* ---------------- design tokens (one place for the whole site) ----------------
-   Palette "chalk and tomato": a warm off-white ground like paper, a dark warm ink,
-   one tomato-red accent for prices and the main buttons. Font: Archivo (a broad,
-   firm face that suits cars). */
+   Palette "sky and asphalt": a cool light ground like a clean parking lot, a deep navy ink,
+   the two colours of the Kazakh flag: sky blue for actions and links, sun yellow for the
+   mark and small highlights. Fonts: Unbounded (round and wide, like a wheel, for headings
+   and prices) and Onest (calm, very readable text). Both have all Kazakh letters. */
 :root {
-  --bg: #f8f5ef;
-  --surface: #ede7dc;
+  --bg: #eef2f6;
+  --surface: #e1e8f0;
   --card: #ffffff;
-  --ink: #1f1b18;
-  --ink-2: #4a433d;
-  --muted: #7a7168;
-  --line: #e2dbcf;
-  --accent: #b8381f;
-  --accent-hover: #9c2e18;
-  --accent-soft: #f6e4dd;
-  --ok: #2f6b3a;
-  --ok-soft: #e3efe3;
-  --radius: 14px;
+  --ink: #0f1f3a;
+  --ink-2: #364761;
+  --muted: #66758c;
+  --muted-2: #b3bfcd;
+  --line: #d6dee8;
+  --accent: #0a74b5;
+  --accent-hover: #075e94;
+  --accent-soft: #dcedf8;
+  --sky: #1d9bd7;
+  --sun: #ffc42e;
+  --sun-soft: #fff1c9;
+  --ok: #1e7044;
+  --ok-soft: #dff1e6;
+  --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(31, 27, 24, 0.05), 0 8px 24px rgba(31, 27, 24, 0.06);
-  --shadow-lift: 0 2px 4px rgba(31, 27, 24, 0.06), 0 16px 36px rgba(31, 27, 24, 0.12);
-  --font: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  --shadow: 0 1px 2px rgba(15, 31, 58, 0.05), 0 8px 24px rgba(15, 31, 58, 0.06);
+  --shadow-lift: 0 2px 4px rgba(15, 31, 58, 0.06), 0 18px 40px rgba(15, 31, 58, 0.13);
+  --font: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -35,7 +41,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; color: var(--ink); }
 
 a { color: inherit; }
 
@@ -54,7 +60,7 @@ button:not(:disabled):active, .btn:active { transform: translateY(1px) scale(0.9
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d6cec1; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--muted-2); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
 /* no up/down arrows in number fields */
@@ -65,6 +71,12 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 /* inline icons */
 .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
 
+/* page changes (View Transitions): a quick cross-fade, and the photo of the clicked card
+   moves and grows into the big photo of the ad */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+::view-transition-group(*) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(.2,.75,.2,1); }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

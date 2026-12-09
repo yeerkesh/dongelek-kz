@@ -43,7 +43,7 @@
               <div class="avatar">{{ s.username.charAt(0).toUpperCase() }}</div>
               <div class="seller-info">
                 <strong>{{ s.username }}</strong>
-                <span>@if (s.city) { <app-icon name="pin" /> {{ s.city }} · }{{ 'search.adsCount' | t: { n: s.cars_count } }}</span>
+                <span>@if (s.city) { <app-icon name="pin" /> {{ s.city | city }} · }{{ 'search.adsCount' | t: { n: s.cars_count } }}</span>
               </div>
             </a>
           }
